@@ -1,7 +1,7 @@
-# Mini-RAG local — assistant technique pour l'agroalimentaire
+# Mini-RAG local — assistant documentaire agroalimentaire & pharma
 
-Assistant de questions-réponses sur de la documentation technique (manuels de pasteurisateurs,
-guide d'hygiène HACCP du Codex), **100 % local** : aucune donnée ne quitte la machine.
+Assistant de questions-réponses sur de la documentation technique et réglementaire
+(notices de machines, Codex, BPF/GMP), **100 % local** : aucune donnée ne quitte la machine.
 Chaque réponse cite le document et la page d'où elle vient, et l'assistant dit
 « je ne trouve pas » plutôt que d'inventer.
 
@@ -9,19 +9,21 @@ Chaque réponse cite le document et la page d'où elle vient, et l'assistant dit
 
 ## Pourquoi ce projet
 
-Les opérateurs et techniciens de maintenance perdent du temps à chercher une valeur
-(température, capacité, procédure) dans des PDF longs, parfois multilingues. Ce projet
+Opérateurs, techniciens de maintenance et responsables qualité perdent du temps à chercher
+une valeur (température, capacité, durée de conservation, limite) dans des PDF longs,
+parfois multilingues, et dans des référentiels de plusieurs centaines de pages. Ce projet
 montre comment construire un assistant fiable et **mesurable** sur ce type de corpus,
 sans envoyer de documents à un service externe (confidentialité, nLPD).
 
 ## Architecture
 
 ```
-docs/*.pdf ──► SimpleDirectoryReader (1 document / page, métadonnées fichier + page)
+docs/*.pdf ──► SimpleDirectoryReader (1 document / page)
+           ──► métadonnées : fichier, page + titre, domaine, type, langue (docs/sources.csv)
            ──► SentenceSplitter (512 tokens, chevauchement 64)
            ──► embeddings bge-m3 (Ollama, multilingue) ──► Chroma (persistant)
 
-question ──► recherche top-k dans Chroma ──► prompt « réponds uniquement d'après les extraits »
+question ──► recherche top-k dans Chroma (filtre optionnel agro / pharma) ──► prompt « réponds uniquement d'après les extraits »
          ──► LLM local (qwen2.5:3b via Ollama) ──► réponse + sources (fichier, page, score)
 ```
 
@@ -38,9 +40,27 @@ mini_rag/          cœur partagé : config, prompts, indexation + requêtes, mé
 app.py             interface Streamlit
 api.py             API REST FastAPI (/health, /ask)
 eval/              jeu de questions de référence + banc d'évaluation + résultats
-tests/             tests unitaires (sans LLM)
-docs/              corpus PDF
+tests/             tests unitaires et de cohérence du corpus (sans LLM)
+docs/sources.csv   liste du corpus : URL, domaine, type, langue, licence
+scripts/           téléchargement du corpus
 ```
+
+## Corpus
+
+12 PDF, environ 1 000 pages ([docs/sources.csv](docs/sources.csv)) :
+
+| Domaine | Documents |
+|---|---|
+| Agro : notices | pasteurisateurs Milky FJ 15 (DE/EN/FR), EHA 18/27, 50 L ; yaourtière ; pompes GEA Hygia K et Hygia Adapta |
+| Agro : référentiels | Codex : principes généraux d'hygiène (HACCP), code d'hygiène pour la viande |
+| Pharma | Guide BPF ANSM 2024 (FR, 473 p.), EU GMP Annexe 1 (EN), FDA Process Validation (EN), ICH Q7 (EN) |
+
+Les PDF ne sont pas versionnés (sauf deux notices sans URL publique) : `scripts/download_docs.py`
+les télécharge. Les notices de fabricants restent la propriété de leurs auteurs.
+
+Le corpus est volontairement **difficile** : deux notices GEA quasi identiques, des valeurs
+proches entre machines voisines, l'Annexe 1 présente en anglais *et* dans le guide français,
+et des questions en français sur des textes anglais.
 
 ## Installation
 
@@ -50,6 +70,7 @@ Prérequis : Python 3.11, [Ollama](https://ollama.com).
 ollama pull qwen2.5:3b && ollama pull bge-m3
 python -m venv .venv && source .venv/bin/activate      # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
+python scripts/download_docs.py
 ```
 
 ### Sous Windows (PowerShell)
@@ -62,6 +83,7 @@ ollama pull qwen2.5:3b; ollama pull bge-m3
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1        # si refusé : Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
+python scripts\download_docs.py
 pytest
 python eval\run_eval.py --label baseline-windows
 ```
@@ -122,30 +144,37 @@ ligne à `history.csv`, pour comparer les configurations entre elles.
 
 ### Résultats
 
-Baseline (`qwen2.5:3b`, `bge-m3`, chunks 512, top-k 3), sur un MacBook Air M2 avec 8 Go de RAM.
-Rapport complet : [eval/results/20261217-1735_baseline.md](eval/results/20261217-1735_baseline.md).
+Configuration : `qwen2.5:3b`, `bge-m3`, chunks 512, top-k 3, sur un MacBook Air M2 avec 8 Go de RAM.
+Historique complet : [eval/results/history.csv](eval/results/history.csv).
 
-| hit@1 | hit@3 | hit@5 | MRR@10 | Faits clés | Refus corrects | Refus à tort | **Global** | Latence médiane |
-|---|---|---|---|---|---|---|---|---|
-| 64 % | 77 % | 86 % | 0,73 | 75 % | 100 % | 9 % | **76 %** | 5,4 s |
+| Run | Corpus | Questions | hit@3 | MRR | Faits clés | Refus corrects | Refus à tort | Non sourcées ⚠️ | **Global** |
+|---|---|---|---|---|---|---|---|---|---|
+| [v1](eval/results/20261217-1735_baseline.md) | 3 PDF (~120 p.) | 25 | 77 % | 0,73 | 75 % | 100 % | 9 % | 25 % | **76 %** |
+| [v2](eval/results/20261217-1815_baseline-v2-corpus12.md) | 12 PDF (~1 000 p.) | 44 | 85 % | 0,76 | 91 % | 100 % | 5 % | 14 % | **89 %** |
+| v2, mêmes 25 questions que v1 | 12 PDF | 25 | 77 % | 0,72 | 86 % | 100 % | 9 % | — | **84 %** |
 
 **Ce que l'évaluation a révélé :**
 
-- **Le multilingue fonctionne** (100 %) : grâce à `bge-m3`, une question en français retrouve
-  la fiche technique du FJ 15, et le LLM répond en français.
-- **Pas d'invention hors corpus** (100 % de refus corrects). Par exemple, au « débit de la
-  pompe du FJ 15 » (le FJ 15 n'a pas de pompe), l'assistant répond qu'il ne trouve pas.
-- **Les définitions sont le point faible** (33 %). La page des définitions du Codex n'arrive
-  pas dans le top 3 : le LLM répond alors *de mémoire* (« limite critique ») au lieu de
-  refuser. C'est une hallucination plausible que seule la mesure par page révèle.
-  → Prochaine étape : recherche hybride BM25 et reranker, puis on mesure le gain.
-- **Des refus à tort quand l'information est bien là** (contenance de 35 L, mise en chauffe
-  de 15 min) : la bonne page est récupérée, mais le petit modèle 3B ne la repère pas.
-- **Limite des métriques automatiques :** le contrôle par faits clés a validé à tort une
-  réponse vague sur nettoyage et désinfection, d'où l'intérêt d'un juge LLM. Mais un juge
-  `qwen2.5:3b` s'est montré peu fiable (il a rejeté une réponse correcte), et `mistral` 7B
-  ne tient pas en 8 Go à côté du RAG. Le juge est donc en option : à utiliser avec un modèle
-  plus gros, et à calibrer sur quelques jugements humains.
+- **La recherche résiste à un corpus 10 fois plus gros.** Sur les 25 questions d'origine, hit@3
+  reste à 77 %. `bge-m3` retrouve aussi bien un passage anglais (FDA, ICH, Annexe 1) depuis une
+  question en français.
+- **Mais une régression apparaît, et c'est un cas réel :** « que vérifier sur la pompe N°7 de l'EHA ? »
+  ne trouve plus la bonne page, car le mot « pompe » ramène maintenant les 200 pages de notices
+  de pompes GEA. → C'est l'argument pour la recherche hybride, le reranker et le filtre par document.
+- **Les réponses « de mémoire » sont le vrai risque.** Dans 14 % des réponses, aucune bonne page
+  n'était dans les extraits, et le modèle a quand même répondu (définitions HACCP, inspection
+  ante-mortem). Certaines semblent justes et passent le contrôle par faits clés. La métrique
+  « non sourcées », qui croise la réponse avec la recherche, les détecte sans juge LLM.
+- **Le LLM ajoute du bruit d'un run à l'autre.** Trois questions ont changé de résultat sans
+  aucun changement de recherche. Avec 25 à 44 questions, un écart de ±5 points n'est pas
+  significatif. Il faut comparer les variantes sur les métriques de recherche (déterministes),
+  ou répéter les runs.
+- **Pas d'invention hors corpus** (100 % de refus corrects, y compris « Swissmedic » et « prix »).
+- **Limite du juge LLM :** un juge `qwen2.5:3b` s'est montré peu fiable (il a rejeté une réponse
+  correcte), et `mistral` 7B ne tient pas en 8 Go à côté du RAG. Le juge est donc en option :
+  à utiliser sur une machine plus puissante (`--judge-url`), et à calibrer sur quelques jugements humains.
+
+Pour ajouter une métrique sans relancer le LLM : `python eval/run_eval.py --rescore`.
 
 ## Tests
 

@@ -68,6 +68,12 @@ def reciprocal_rank(rank: int | None) -> float:
     return 0.0 if rank is None else 1.0 / rank
 
 
+def is_unsupported(row: dict, top_k: int) -> bool:
+    """Réponse donnée alors qu'aucune bonne page n'était dans les extraits fournis au LLM :
+    elle vient de la « mémoire » du modèle, même si elle semble juste."""
+    return row["answerable"] and not row["refused"] and not hit_at_k(row["rank"], top_k)
+
+
 # --- 2. Réponse -------------------------------------------------------------------
 _REFUSAL_MARKERS = [
     normalize(REFUSAL),

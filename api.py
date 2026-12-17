@@ -6,6 +6,7 @@ Doc auto  :  http://127.0.0.1:8000/docs
 """
 
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -30,10 +31,13 @@ app = FastAPI(title="Assistant technique agro", version="0.2", lifespan=lifespan
 class Question(BaseModel):
     question: str = Field(..., min_length=3, examples=["Quelle est la capacité du pasteurisateur FJ 15 ?"])
     top_k: int = Field(3, ge=1, le=10)
+    domain: Literal["agro", "pharma"] | None = Field(None, description="filtre optionnel par domaine")
 
 
 class SourceOut(BaseModel):
     file_name: str
+    title: str
+    domain: str
     page: str
     score: float | None
     extrait: str
@@ -55,11 +59,11 @@ def health():
 def ask(q: Question):
     if rag.chunk_count() == 0:
         raise HTTPException(status_code=503, detail="Index vide : aucun PDF indexé.")
-    result = rag.ask(q.question, top_k=q.top_k)
+    result = rag.ask(q.question, top_k=q.top_k, domain=q.domain)
     return AnswerOut(
         answer=result.answer,
         sources=[
-            SourceOut(file_name=s.file_name, page=s.page, score=s.score, extrait=s.text[:300])
+            SourceOut(file_name=s.file_name, title=s.title, domain=s.domain, page=s.page, score=s.score, extrait=s.text[:300])
             for s in result.sources
         ],
     )

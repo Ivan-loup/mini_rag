@@ -33,6 +33,7 @@ from mini_rag.evaluation import (  # noqa: E402
     first_relevant_rank,
     hit_at_k,
     is_refusal,
+    is_unsupported,
     judge,
     load_items,
     reciprocal_rank,
@@ -107,7 +108,13 @@ def run(args) -> dict:
         print(f"    -> {'OK ' if row['ok'] else 'KO '} rang={rank} | {result.answer[:110]!r}", flush=True)
         rows.append(row)
 
-    return {"config": config_dict(cfg, top_k, args), "metrics": compute_metrics(rows), "rows": rows}
+    return {
+        "label": args.label,
+        "date": f"{datetime.now():%Y-%m-%d %H:%M}",
+        "config": config_dict(cfg, top_k, args),
+        "metrics": compute_metrics(rows, top_k),
+        "rows": rows,
+    }
 
 
 def config_dict(cfg, top_k, args) -> dict:
@@ -122,8 +129,9 @@ def config_dict(cfg, top_k, args) -> dict:
     }
 
 
-def compute_metrics(rows: list[dict]) -> dict:
+def compute_metrics(rows: list[dict], top_k: int) -> dict:
     ans = [r for r in rows if r["answerable"]]
+    answered = [r for r in ans if not r["refused"]]
     unans = [r for r in rows if not r["answerable"]]
     m = {
         "n_questions": len(rows),
@@ -134,6 +142,7 @@ def compute_metrics(rows: list[dict]) -> dict:
         "facts_accuracy": mean(r["facts"] for r in ans),
         "false_refusal_rate": mean(r["refused"] for r in ans),
         "correct_refusal_rate": mean(r["refused"] for r in unans),
+        "unsupported_answer_rate": mean(is_unsupported(r, top_k) for r in answered),
         "overall_ok": mean(r["ok"] for r in rows),
         "latency_p50_s": statistics.median(r["latency_s"] for r in rows) if rows else float("nan"),
     }
@@ -159,7 +168,7 @@ def to_markdown(report: dict, label: str) -> str:
     lines = [
         f"# Évaluation mini-RAG — {label}",
         "",
-        f"*{datetime.now():%Y-%m-%d %H:%M}* · LLM `{c['llm_model']}` · embeddings `{c['embed_model']}` · "
+        f"*{report.get('date', '')}* · {m['n_questions']} questions · LLM `{c['llm_model']}` · embeddings `{c['embed_model']}` · "
         f"chunks {c['chunk_size']}/{c['chunk_overlap']} · top-k {c['top_k']}",
         "",
         "## Synthèse",
@@ -171,6 +180,7 @@ def to_markdown(report: dict, label: str) -> str:
         f"| Faits clés présents | {pct(m['facts_accuracy'])} | la réponse contient les valeurs attendues |",
         f"| Refus à tort | {pct(m['false_refusal_rate'])} | « je ne trouve pas » alors que l'info existe |",
         f"| Refus corrects | {pct(m['correct_refusal_rate'])} | « je ne trouve pas » quand l'info n'existe pas |",
+        f"| Réponses non sourcées ⚠️ | {pct(m['unsupported_answer_rate'])} | réponse donnée sans la bonne page dans les extraits (« de mémoire ») |",
     ]
     if "judge_correct" in m:
         lines += [
@@ -189,39 +199,65 @@ def to_markdown(report: dict, label: str) -> str:
         "",
         "## Détail",
         "",
+        "✅ correct · ❌ incorrect · ⚠️ répondu sans source pertinente",
+        "",
         "| | id | Rang bonne page | Réponse |",
         "|---|---|---|---|",
     ]
     for r in report["rows"]:
         answer = r["answer"].replace("\n", " ").replace("|", "/")
         rank = "n/a" if not r["answerable"] else (r["rank"] or "> 10")
-        lines.append(f"| {'✅' if r['ok'] else '❌'} | {r['id']} | {rank} | {answer[:160]} |")
+        flag = ("✅" if r["ok"] else "❌") + (" ⚠️" if is_unsupported(r, c["top_k"]) else "")
+        lines.append(f"| {flag} | {r['id']} | {rank} | {answer[:160]} |")
     return "\n".join(lines) + "\n"
 
 
-def save(report: dict, label: str) -> Path:
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    stem = f"{datetime.now():%Y%m%d-%H%M}_{label}"
+HISTORY_FIELDS = ["date", "label", "n_questions", "llm_model", "embed_model", "chunk_size", "top_k",
+                  "hit@1", "hit@3", "mrr@10", "facts_accuracy", "false_refusal_rate",
+                  "correct_refusal_rate", "unsupported_answer_rate", "judge_correct", "judge_faithful",
+                  "overall_ok", "latency_p50_s"]
+
+
+def write_report(report: dict, stem: str) -> Path:
     (RESULTS_DIR / f"{stem}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     md_path = RESULTS_DIR / f"{stem}.md"
-    md_path.write_text(to_markdown(report, label), encoding="utf-8")
-
-    history = RESULTS_DIR / "history.csv"
-    m, c = report["metrics"], report["config"]
-    fields = ["date", "label", "llm_model", "embed_model", "chunk_size", "top_k",
-              "hit@1", "hit@3", "mrr@10", "facts_accuracy", "false_refusal_rate",
-              "correct_refusal_rate", "judge_correct", "judge_faithful", "overall_ok", "latency_p50_s"]
-    new_file = not history.exists()
-    with history.open("a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        if new_file:
-            w.writeheader()
-        w.writerow({
-            "date": f"{datetime.now():%Y-%m-%d %H:%M}", "label": label,
-            **{k: c[k] for k in ("llm_model", "embed_model", "chunk_size", "top_k")},
-            **{k: (round(m[k], 3) if isinstance(m.get(k), float) else m.get(k, "")) for k in fields[6:]},
-        })
+    md_path.write_text(to_markdown(report, report["label"]), encoding="utf-8")
     return md_path
+
+
+def rebuild_history() -> None:
+    """Régénère history.csv à partir de tous les rapports JSON (une ligne par run)."""
+    with (RESULTS_DIR / "history.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=HISTORY_FIELDS)
+        w.writeheader()
+        for path in sorted(RESULTS_DIR.glob("*.json")):
+            rep = json.loads(path.read_text(encoding="utf-8"))
+            m, c = rep["metrics"], rep["config"]
+            w.writerow({
+                "date": rep.get("date", ""), "label": rep.get("label", ""), "n_questions": m["n_questions"],
+                **{k: c[k] for k in ("llm_model", "embed_model", "chunk_size", "top_k")},
+                **{k: (round(m[k], 3) if isinstance(m.get(k), float) else m.get(k, "")) for k in HISTORY_FIELDS[7:]},
+            })
+
+
+def save(report: dict) -> Path:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    md_path = write_report(report, f"{datetime.now():%Y%m%d-%H%M}_{report['label']}")
+    rebuild_history()
+    return md_path
+
+
+def rescore() -> None:
+    """Recalcule métriques et rapports de tous les runs existants, sans rappeler le LLM."""
+    for path in sorted(RESULTS_DIR.glob("*.json")):
+        rep = json.loads(path.read_text(encoding="utf-8"))
+        stem = path.stem
+        rep.setdefault("label", stem.split("_", 1)[1])
+        rep.setdefault("date", datetime.strptime(stem.split("_", 1)[0], "%Y%m%d-%H%M").strftime("%Y-%m-%d %H:%M"))
+        rep["metrics"] = compute_metrics(rep["rows"], rep["config"]["top_k"])
+        write_report(rep, stem)
+        print(f"recalculé : {stem}")
+    rebuild_history()
 
 
 def main():
@@ -234,18 +270,25 @@ def main():
     p.add_argument("--judge-url", default=os.environ.get("MINI_RAG_JUDGE_URL"),
                    help="URL d'un autre serveur Ollama pour le juge (ex. http://192.168.1.20:11434)")
     p.add_argument("--ids", default=None, help="sous-ensemble d'ids séparés par des virgules")
+    p.add_argument("--rescore", action="store_true",
+                   help="recalcule les rapports existants (nouvelles métriques) sans relancer le LLM")
     args = p.parse_args()
 
     # Console Windows (cp1252) : évite un plantage sur un caractère non représentable
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+    if args.rescore:
+        rescore()
+        return
+
     report = run(args)
-    md_path = save(report, args.label)
+    md_path = save(report)
     m = report["metrics"]
     print(
         f"\nhit@3 {pct(m['hit@3'])} · MRR {m['mrr@10']:.2f} · faits {pct(m['facts_accuracy'])} · "
         f"refus corrects {pct(m['correct_refusal_rate'])} · refus à tort {pct(m['false_refusal_rate'])} · "
+        f"non sourcées {pct(m['unsupported_answer_rate'])} · "
         f"global {pct(m['overall_ok'])}"
     )
     print(f"Rapport : {md_path.relative_to(ROOT)}")

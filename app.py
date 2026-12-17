@@ -27,6 +27,8 @@ with st.sidebar:
     st.header("Index")
     st.write(f"Chunks indexés : **{rag.chunk_count()}**")
     top_k = st.slider("Extraits récupérés (top-k)", 1, 10, cfg.top_k)
+    domain_label = st.radio("Domaine", ["Tous", "Agroalimentaire", "Pharma"], horizontal=True)
+    domain = {"Agroalimentaire": "agro", "Pharma": "pharma"}.get(domain_label)
     if st.button("Réindexer les PDF"):
         with st.spinner("Réindexation..."):
             rag.build_index(rebuild=True)
@@ -39,7 +41,7 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-question = st.chat_input("Ex. : Quelle est la capacité maximale du pasteurisateur FJ 15 ?")
+question = st.chat_input("Ex. : Quelle est la capacité du FJ 15 ? · Quels sont les grades de salle propre ?")
 if question:
     st.session_state.messages.append({"role": "user", "content": question})
     with st.chat_message("user"):
@@ -47,14 +49,14 @@ if question:
 
     with st.chat_message("assistant"):
         with st.spinner("Recherche dans la documentation..."):
-            result = rag.ask(question, top_k=top_k)
+            result = rag.ask(question, top_k=top_k, domain=domain)
         st.markdown(result.answer)
 
         # Traçabilité : affichage des sources utilisées
         with st.expander("Sources utilisées"):
             for s in result.sources:
                 score = f"{s.score:.2f}" if s.score is not None else "n/a"
-                st.markdown(f"**{s.file_name}** — page {s.page} (similarité {score})")
+                st.markdown(f"**{s.title or s.file_name}** — page {s.page} (similarité {score})")
                 st.caption(s.text[:400] + "…")
 
     st.session_state.messages.append({"role": "assistant", "content": result.answer})

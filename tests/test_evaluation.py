@@ -9,6 +9,7 @@ from mini_rag.evaluation import (
     first_relevant_rank,
     hit_at_k,
     is_refusal,
+    is_unsupported,
     load_items,
     reciprocal_rank,
 )
@@ -68,3 +69,12 @@ def test_questions_file_is_valid():
             assert it.sources and it.key_facts, it.id
         else:
             assert not it.sources, it.id
+
+
+def test_unsupported_answer():
+    row = dict(answerable=True, refused=False, rank=None)
+    assert is_unsupported(row, 3)
+    assert is_unsupported({**row, "rank": 5}, 3)
+    assert not is_unsupported({**row, "rank": 2}, 3)
+    assert not is_unsupported({**row, "refused": True}, 3)
+    assert not is_unsupported({**row, "answerable": False}, 3)

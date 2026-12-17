@@ -16,6 +16,7 @@
     "facts_accuracy": 0.75,
     "false_refusal_rate": 0.09090909090909091,
     "correct_refusal_rate": 1,
+    "unsupported_answer_rate": 0.25,
     "overall_ok": 0.76,
     "latency_p50_s": 5.39,
     "by_category": {
@@ -476,5 +477,7 @@
       "latency_s": 4.07,
       "ok": true
     }
-  ]
+  ],
+  "label": "baseline",
+  "date": "2026-12-17 17:35"
 }
