@@ -15,3 +15,6 @@ chroma_db/
 
 # Corpus : téléchargé par scripts/download_docs.py (voir docs/sources.csv)
 docs/*.pdf
+
+# Config locale de Claude Code
+.claude/
