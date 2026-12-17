@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "$(grep '^ruff==' requirements-dev.txt)"
+      - run: ruff check .
+      - run: ruff format --check .
+
+  tests:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash # aussi sous Windows (Git Bash) : mêmes commandes partout
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      # Le reranker (sentence-transformers + PyTorch, ~2 Go) n'est pas nécessaire aux tests :
+      # il est importé seulement à la première requête. Pas d'Ollama ni de PDF en CI non plus :
+      # les tests couvrent les métriques, la recherche BM25/RRF et la cohérence du jeu de questions.
+      - name: Installer les dépendances
+        run: |
+          grep -v '^sentence-transformers' requirements.txt > requirements-ci.txt
+          python -m pip install --upgrade pip
+          pip install -r requirements-ci.txt -r requirements-dev.txt
+
+      - name: Vérifier que les modules s'importent
+        # (app.py n'est pas importé : c'est un script Streamlit qui démarrerait l'interface)
+        run: python -c "import mini_rag, mini_rag.retrieval, mini_rag.evaluation, api"
+
+      - name: Tests
+        run: pytest -q

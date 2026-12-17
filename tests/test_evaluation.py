@@ -20,8 +20,15 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _item(**kw) -> EvalItem:
-    base = dict(id="t", category="fait", question="?", answerable=True, reference="",
-                key_facts=[], sources=[{"file": "a.pdf", "pages": ["2", "40"]}])
+    base = dict(
+        id="t",
+        category="fait",
+        question="?",
+        answerable=True,
+        reference="",
+        key_facts=[],
+        sources=[{"file": "a.pdf", "pages": ["2", "40"]}],
+    )
     return EvalItem(**{**base, **kw})
 
 

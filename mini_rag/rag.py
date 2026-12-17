@@ -20,11 +20,11 @@ from llama_index.core import (
 )
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core.query_engine import RetrieverQueryEngine
+from llama_index.core.readers.file.base import default_file_metadata_func
 from llama_index.core.retrievers import BaseRetriever
 from llama_index.core.schema import NodeWithScore, QueryBundle
-from llama_index.core.vector_stores.utils import metadata_dict_to_node
-from llama_index.core.readers.file.base import default_file_metadata_func
 from llama_index.core.vector_stores import MetadataFilter, MetadataFilters
+from llama_index.core.vector_stores.utils import metadata_dict_to_node
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.llms.ollama import Ollama
 from llama_index.vector_stores.chroma import ChromaVectorStore
@@ -32,7 +32,6 @@ from llama_index.vector_stores.chroma import ChromaVectorStore
 from .config import Config, get_config
 from .prompts import QA_TEMPLATE
 from .retrieval import BM25Index, Reranker, reciprocal_rank_fusion
-
 
 # Métadonnées de docs/sources.csv ajoutées à chaque page indexée
 SOURCE_FIELDS = ("title", "domain", "doc_type", "lang")
@@ -84,7 +83,7 @@ def _to_sources(nodes) -> list[Source]:
 class _PipelineRetriever(BaseRetriever):
     """Adapte la chaîne de recherche du RAG à l'interface LlamaIndex (pour le query engine)."""
 
-    def __init__(self, rag: "RAG", top_k: int, domain: str | None):
+    def __init__(self, rag: RAG, top_k: int, domain: str | None):
         super().__init__()
         self._rag, self._top_k, self._domain = rag, top_k, domain
 
@@ -142,9 +141,7 @@ class RAG:
                 doc.excluded_embed_metadata_keys.extend(HIDDEN_KEYS)
                 doc.excluded_llm_metadata_keys.extend(HIDDEN_KEYS)
             storage = StorageContext.from_defaults(vector_store=vector_store)
-            self._index = VectorStoreIndex.from_documents(
-                docs, storage_context=storage, show_progress=show_progress
-            )
+            self._index = VectorStoreIndex.from_documents(docs, storage_context=storage, show_progress=show_progress)
         else:
             self._index = VectorStoreIndex.from_vector_store(vector_store)
         return self._index
@@ -159,7 +156,7 @@ class RAG:
         """Index BM25 construit à partir des chunks stockés dans Chroma (même découpage)."""
         if self._bm25 is None:
             got = self._collection.get(include=["documents", "metadatas"])
-            nodes = [metadata_dict_to_node(m, text=d) for d, m in zip(got["documents"], got["metadatas"])]
+            nodes = [metadata_dict_to_node(m, text=d) for d, m in zip(got["documents"], got["metadatas"], strict=True)]
             self._bm25 = BM25Index(nodes)
         return self._bm25
 

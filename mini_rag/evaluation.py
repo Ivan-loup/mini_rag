@@ -47,9 +47,7 @@ def normalize(text: str) -> str:
 
 # --- 1. Retrieval ---------------------------------------------------------------
 def is_relevant(source: Source, item: EvalItem) -> bool:
-    return any(
-        source.file_name == exp["file"] and source.page in exp["pages"] for exp in item.sources
-    )
+    return any(source.file_name == exp["file"] and source.page in exp["pages"] for exp in item.sources)
 
 
 def first_relevant_rank(retrieved: list[Source], item: EvalItem) -> int | None:
@@ -131,9 +129,7 @@ Réponds UNIQUEMENT en JSON : {{"correct": 0 ou 1, "faithful": 0 ou 1, "reason":
 def judge(llm, question: str, reference: str, answer: str, sources: list[Source]) -> dict:
     """Juge LLM. `llm` est un LLM LlamaIndex (ex. Ollama(json_mode=True))."""
     context = "\n\n".join(f"[{s.file_name} p.{s.page}] {s.text[:1200]}" for s in sources)
-    prompt = JUDGE_TEMPLATE.format(
-        question=question, reference=reference, context=context, answer=answer
-    )
+    prompt = JUDGE_TEMPLATE.format(question=question, reference=reference, context=context, answer=answer)
     try:
         raw = llm.complete(prompt).text
     except Exception as exc:  # timeout, modèle absent… : on n'interrompt pas tout le run

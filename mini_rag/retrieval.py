@@ -52,7 +52,7 @@ class BM25Index:
             self._tokenize([normalize_for_bm25(query)]), k=depth, show_progress=False
         )
         results = []
-        for idx, score in zip(docs[0], scores[0]):
+        for idx, score in zip(docs[0], scores[0], strict=True):
             node = self.nodes[int(idx)]
             if score <= 0 or (domain and node.metadata.get("domain") != domain):
                 continue
@@ -96,5 +96,5 @@ class Reranker:
             self._model = CrossEncoder(self.model_name, max_length=self.max_length)
         pairs = [(query, c.node.get_content(metadata_mode=MetadataMode.EMBED)) for c in candidates]
         scores = self._model.predict(pairs, batch_size=8, show_progress_bar=False)
-        ranked = sorted(zip(candidates, scores), key=lambda x: float(x[1]), reverse=True)
+        ranked = sorted(zip(candidates, scores, strict=True), key=lambda x: float(x[1]), reverse=True)
         return [NodeWithScore(node=c.node, score=float(s)) for c, s in ranked[:top_k]]

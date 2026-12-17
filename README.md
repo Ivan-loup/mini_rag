@@ -1,5 +1,7 @@
 # Mini-RAG local — assistant documentaire agroalimentaire & pharma
 
+[![CI](https://github.com/Ivan-loup/mini_rag/actions/workflows/ci.yml/badge.svg)](https://github.com/Ivan-loup/mini_rag/actions/workflows/ci.yml)
+
 Assistant de questions-réponses sur de la documentation technique et réglementaire
 (notices de machines, Codex, BPF/GMP), **100 % local** : aucune donnée ne quitte la machine.
 Chaque réponse cite le document et la page d'où elle vient, et l'assistant dit
@@ -76,7 +78,7 @@ Prérequis : Python 3.11, [Ollama](https://ollama.com).
 ```bash
 ollama pull qwen2.5:3b && ollama pull bge-m3
 python -m venv .venv && source .venv/bin/activate      # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
 python scripts/download_docs.py
 ```
 
@@ -89,7 +91,7 @@ Installer [Python 3.11](https://www.python.org/downloads/) (cocher « Add to PAT
 ollama pull qwen2.5:3b; ollama pull bge-m3
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1        # si refusé : Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
 python scripts\download_docs.py
 pytest
 python eval\run_eval.py --label baseline-windows
@@ -218,11 +220,19 @@ ramenait les notices GEA) et 14 % de réponses « de mémoire », ce qui a motiv
 
 Pour ajouter une métrique sans relancer le LLM : `python eval/run_eval.py --rescore`.
 
-## Tests
+## Tests et intégration continue
 
 ```bash
-pytest
+pip install -r requirements-dev.txt
+pytest                 # métriques, recherche BM25/RRF, cohérence corpus <-> questions
+ruff check . && ruff format --check .
 ```
+
+À chaque push, [GitHub Actions](.github/workflows/ci.yml) lance le lint puis les tests sur
+**Ubuntu et Windows** (Python 3.11). La CI n'a besoin ni d'Ollama, ni des PDF, ni du reranker
+(PyTorch) : les tests ne touchent pas aux modèles, et l'installation prend environ une minute.
+Les dépendances sont figées dans `requirements.txt` pour que la CI et les machines locales
+utilisent les mêmes versions.
 
 ## Pistes suivantes
 
@@ -231,7 +241,7 @@ avec le banc d'évaluation (voir [eval/results/retrieval_history.csv](eval/resul
 
 - LLM plus gros (`qwen2.5:14b`) sur machine avec GPU : le goulot est désormais la génération.
 - Serveur MCP pour interroger la documentation depuis un agent (Claude Desktop, etc.).
-- Docker Compose (app + Ollama), intégration continue GitHub Actions.
+- Docker Compose (app + Ollama).
 - Anonymisation des données personnelles et gestion des droits d'accès par document.
 
 ## Licence

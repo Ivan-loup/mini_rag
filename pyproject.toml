@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["chroma_db", "docs"]
+
+[tool.ruff.lint]
+# E/F : erreurs de base · I : ordre des imports · UP : syntaxe Python moderne · B : bugs probables
+select = ["E", "F", "I", "UP", "B"]
+# Longueur des lignes : gérée par `ruff format` (les longues chaînes Markdown restent tolérées)
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# run_eval.py ajoute la racine du projet au sys.path avant d'importer mini_rag
+"eval/run_eval.py" = ["E402"]

@@ -63,7 +63,9 @@ def ask(q: Question):
     return AnswerOut(
         answer=result.answer,
         sources=[
-            SourceOut(file_name=s.file_name, title=s.title, domain=s.domain, page=s.page, score=s.score, extrait=s.text[:300])
+            SourceOut(
+                file_name=s.file_name, title=s.title, domain=s.domain, page=s.page, score=s.score, extrait=s.text[:300]
+            )
             for s in result.sources
         ],
     )

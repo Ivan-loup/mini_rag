@@ -179,8 +179,12 @@ def run_retrieval_only(args) -> None:
 
     r = list(ranks.values())
     row = {
-        "date": f"{datetime.now():%Y-%m-%d %H:%M}", "label": args.label, "n_questions": len(r),
-        "retrieval": cfg.retrieval, "reranker": cfg.reranker or "", "candidates": cfg.candidates,
+        "date": f"{datetime.now():%Y-%m-%d %H:%M}",
+        "label": args.label,
+        "n_questions": len(r),
+        "retrieval": cfg.retrieval,
+        "reranker": cfg.reranker or "",
+        "candidates": cfg.candidates,
         "chunk_size": cfg.chunk_size,
         **{f"hit@{k}": round(mean(hit_at_k(x, k) for x in r), 3) for k in (1, 3, 5, 10)},
         "mrr@10": round(mean(reciprocal_rank(x) for x in r), 3),
@@ -197,8 +201,10 @@ def run_retrieval_only(args) -> None:
         w.writerow(row)
 
     misses = [i for i, x in ranks.items() if not hit_at_k(x, 3)]
-    print(f"{args.label}: hit@1 {pct(row['hit@1'])} · hit@3 {pct(row['hit@3'])} · hit@5 {pct(row['hit@5'])} · "
-          f"hit@10 {pct(row['hit@10'])} · MRR {row['mrr@10']:.2f} · {row['latency_p50_s']} s/question")
+    print(
+        f"{args.label}: hit@1 {pct(row['hit@1'])} · hit@3 {pct(row['hit@3'])} · hit@5 {pct(row['hit@5'])} · "
+        f"hit@10 {pct(row['hit@10'])} · MRR {row['mrr@10']:.2f} · {row['latency_p50_s']} s/question"
+    )
     missed = ", ".join(f"{i} ({ranks[i] or '>10'})" for i in misses) or "aucune"
     print(f"  hors top-3 : {missed}")
 
@@ -258,10 +264,28 @@ def to_markdown(report: dict, label: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-HISTORY_FIELDS = ["date", "label", "n_questions", "retrieval", "reranker", "llm_model", "embed_model", "chunk_size", "top_k",
-                  "hit@1", "hit@3", "mrr@10", "facts_accuracy", "false_refusal_rate",
-                  "correct_refusal_rate", "unsupported_answer_rate", "judge_correct", "judge_faithful",
-                  "overall_ok", "latency_p50_s"]
+HISTORY_FIELDS = [
+    "date",
+    "label",
+    "n_questions",
+    "retrieval",
+    "reranker",
+    "llm_model",
+    "embed_model",
+    "chunk_size",
+    "top_k",
+    "hit@1",
+    "hit@3",
+    "mrr@10",
+    "facts_accuracy",
+    "false_refusal_rate",
+    "correct_refusal_rate",
+    "unsupported_answer_rate",
+    "judge_correct",
+    "judge_faithful",
+    "overall_ok",
+    "latency_p50_s",
+]
 
 
 def write_report(report: dict, stem: str) -> Path:
@@ -279,12 +303,19 @@ def rebuild_history() -> None:
         for path in sorted(RESULTS_DIR.glob("*.json")):
             rep = json.loads(path.read_text(encoding="utf-8"))
             m, c = rep["metrics"], rep["config"]
-            w.writerow({
-                "date": rep.get("date", ""), "label": rep.get("label", ""), "n_questions": m["n_questions"],
-                "retrieval": c.get("retrieval", "vector"), "reranker": c.get("reranker") or "",
-                **{k: c[k] for k in ("llm_model", "embed_model", "chunk_size", "top_k")},
-                **{k: (round(m[k], 3) if isinstance(m.get(k), float) else m.get(k, "")) for k in HISTORY_FIELDS[9:]},
-            })
+            w.writerow(
+                {
+                    "date": rep.get("date", ""),
+                    "label": rep.get("label", ""),
+                    "n_questions": m["n_questions"],
+                    "retrieval": c.get("retrieval", "vector"),
+                    "reranker": c.get("reranker") or "",
+                    **{k: c[k] for k in ("llm_model", "embed_model", "chunk_size", "top_k")},
+                    **{
+                        k: (round(m[k], 3) if isinstance(m.get(k), float) else m.get(k, "")) for k in HISTORY_FIELDS[9:]
+                    },
+                }
+            )
 
 
 def save(report: dict) -> Path:
@@ -316,13 +347,20 @@ def main():
     p.add_argument("--top-k", type=int, default=None, help="surcharge le top_k de la config")
     p.add_argument("--judge", action="store_true", help="active le juge LLM (plus lent)")
     p.add_argument("--judge-model", default=None, help="modèle Ollama du juge (défaut : le LLM du RAG)")
-    p.add_argument("--judge-url", default=os.environ.get("MINI_RAG_JUDGE_URL"),
-                   help="URL d'un autre serveur Ollama pour le juge (ex. http://192.168.1.20:11434)")
+    p.add_argument(
+        "--judge-url",
+        default=os.environ.get("MINI_RAG_JUDGE_URL"),
+        help="URL d'un autre serveur Ollama pour le juge (ex. http://192.168.1.20:11434)",
+    )
     p.add_argument("--ids", default=None, help="sous-ensemble d'ids séparés par des virgules")
-    p.add_argument("--retrieval-only", action="store_true",
-                   help="mesure seulement la recherche (hit@k, MRR) : rapide, sans LLM")
-    p.add_argument("--rescore", action="store_true",
-                   help="recalcule les rapports existants (nouvelles métriques) sans relancer le LLM")
+    p.add_argument(
+        "--retrieval-only", action="store_true", help="mesure seulement la recherche (hit@k, MRR) : rapide, sans LLM"
+    )
+    p.add_argument(
+        "--rescore",
+        action="store_true",
+        help="recalcule les rapports existants (nouvelles métriques) sans relancer le LLM",
+    )
     args = p.parse_args()
 
     # Console Windows (cp1252) : évite un plantage sur un caractère non représentable
