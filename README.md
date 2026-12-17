@@ -23,7 +23,9 @@ docs/*.pdf ──► SimpleDirectoryReader (1 document / page)
            ──► SentenceSplitter (512 tokens, chevauchement 64)
            ──► embeddings bge-m3 (Ollama, multilingue) ──► Chroma (persistant)
 
-question ──► recherche top-k dans Chroma (filtre optionnel agro / pharma) ──► prompt « réponds uniquement d'après les extraits »
+question ──► 20 candidats vectoriels (Chroma) + 20 candidats BM25 (mots-clés)   [filtre agro / pharma]
+         ──► fusion RRF ──► reranker bge-reranker-v2-m3 (cross-encoder) ──► top 3 extraits
+         ──► prompt « réponds uniquement d'après les extraits »
          ──► LLM local (qwen2.5:3b via Ollama) ──► réponse + sources (fichier, page, score)
 ```
 
@@ -32,6 +34,9 @@ question ──► recherche top-k dans Chroma (filtre optionnel agro / pharma) 
 | LLM | `qwen2.5:3b` (Ollama) | tourne sur un portable, bon en français |
 | Embeddings | `bge-m3` | multilingue : une question en français retrouve un passage allemand ou anglais |
 | Base vectorielle | Chroma | embarquée, persistante, sans serveur |
+| Mots-clés | BM25 (`bm25s`, racinisation française) | retrouve les références exactes (« EHA 18 », « N°7 ») que les vecteurs confondent |
+| Fusion | Reciprocal Rank Fusion | combine deux classements sans calibrer leurs scores |
+| Reranker | `BAAI/bge-reranker-v2-m3` (cross-encoder, multilingue) | relit chaque couple question/extrait : +20 points de hit@1 |
 | Orchestration | LlamaIndex | chargement PDF, découpage, recherche |
 | Interfaces | Streamlit (UI) · FastAPI (API REST) | même cœur `mini_rag/` pour les deux |
 
@@ -109,7 +114,9 @@ uvicorn api:app --reload      # API REST, doc interactive sur http://127.0.0.1:8
 
 Toute la configuration se change par variables d'environnement, sans toucher au code :
 `MINI_RAG_LLM_MODEL`, `MINI_RAG_EMBED_MODEL`, `MINI_RAG_TOP_K`, `MINI_RAG_CHUNK_SIZE`,
-`MINI_RAG_OLLAMA_URL`… (voir [mini_rag/config.py](mini_rag/config.py)).
+`MINI_RAG_RETRIEVAL` (`hybrid` ou `vector`), `MINI_RAG_RERANKER` (vide pour désactiver),
+`MINI_RAG_OLLAMA_URL`…
+Au premier lancement, le reranker (environ 2 Go) est téléchargé depuis Hugging Face. (voir [mini_rag/config.py](mini_rag/config.py)).
 
 ## Évaluation de la qualité
 
@@ -146,35 +153,68 @@ ligne à `history.csv`, pour comparer les configurations entre elles.
 
 ### Résultats
 
-Configuration : `qwen2.5:3b`, `bge-m3`, chunks 512, top-k 3, sur un MacBook Air M2 avec 8 Go de RAM.
-Historique complet : [eval/results/history.csv](eval/results/history.csv).
+Machine : MacBook Air M2, 8 Go de RAM. LLM `qwen2.5:3b`, embeddings `bge-m3`, chunks 512, top-k 3.
+Historique complet : [history.csv](eval/results/history.csv) (runs complets) et
+[retrieval_history.csv](eval/results/retrieval_history.csv) (recherche seule).
 
-| Run | Corpus | Questions | hit@3 | MRR | Faits clés | Refus corrects | Refus à tort | Non sourcées ⚠️ | **Global** |
-|---|---|---|---|---|---|---|---|---|---|
-| [v1](eval/results/20261217-1735_baseline.md) | 3 PDF (~120 p.) | 25 | 77 % | 0,73 | 75 % | 100 % | 9 % | 25 % | **76 %** |
-| [v2](eval/results/20261217-1815_baseline-v2-corpus12.md) | 12 PDF (~1 000 p.) | 44 | 85 % | 0,76 | 91 % | 100 % | 5 % | 14 % | **89 %** |
-| v2, mêmes 25 questions que v1 | 12 PDF | 25 | 77 % | 0,72 | 86 % | 100 % | 9 % | — | **84 %** |
+**Étape 3 : recherche hybride et reranker** (12 PDF, 44 questions, mêmes étiquettes)
 
-**Ce que l'évaluation a révélé :**
+| Recherche | hit@1 | hit@3 | MRR | Faits clés | Refus à tort | Non sourcées ⚠️ | **Global** | Latence médiane |
+|---|---|---|---|---|---|---|---|---|
+| [Vecteurs seuls](eval/results/20261217-1845_v3-vector.md) | 72 % | 92 % | 0,82 | 91 % | 5 % | 5 % | **89 %** | 5,9 s |
+| [Hybride + reranker, 20 candidats](eval/results/20261217-1907_v3-hybrid-rerank.md) | 92 % | 97 % | 0,96 | 92 % | 0 % | 3 % | **93 %** | 15,0 s |
+| [**Hybride + reranker, 10 candidats** (défaut)](eval/results/20261217-1927_v3-hybrid-rerank-10cand.md) | **95 %** | **97 %** | **0,97** | 92 % | **0 %** | 3 % | **93 %** | 12,6 s |
 
-- **La recherche résiste à un corpus 10 fois plus gros.** Sur les 25 questions d'origine, hit@3
-  reste à 77 %. `bge-m3` retrouve aussi bien un passage anglais (FDA, ICH, Annexe 1) depuis une
-  question en français.
-- **Mais une régression apparaît, et c'est un cas réel :** « que vérifier sur la pompe N°7 de l'EHA ? »
-  ne trouve plus la bonne page, car le mot « pompe » ramène maintenant les 200 pages de notices
-  de pompes GEA. → C'est l'argument pour la recherche hybride, le reranker et le filtre par document.
-- **Les réponses « de mémoire » sont le vrai risque.** Dans 14 % des réponses, aucune bonne page
-  n'était dans les extraits, et le modèle a quand même répondu (définitions HACCP, inspection
-  ante-mortem). Certaines semblent justes et passent le contrôle par faits clés. La métrique
-  « non sourcées », qui croise la réponse avec la recherche, les détecte sans juge LLM.
-- **Le LLM ajoute du bruit d'un run à l'autre.** Trois questions ont changé de résultat sans
-  aucun changement de recherche. Avec 25 à 44 questions, un écart de ±5 points n'est pas
-  significatif. Il faut comparer les variantes sur les métriques de recherche (déterministes),
-  ou répéter les runs.
-- **Pas d'invention hors corpus** (100 % de refus corrects, y compris « Swissmedic » et « prix »).
-- **Limite du juge LLM :** un juge `qwen2.5:3b` s'est montré peu fiable (il a rejeté une réponse
-  correcte), et `mistral` 7B ne tient pas en 8 Go à côté du RAG. Le juge est donc en option :
-  à utiliser sur une machine plus puissante (`--judge-url`), et à calibrer sur quelques jugements humains.
+Comparaison des variantes en mode recherche seule (`--retrieval-only`, sans LLM, 39 questions) :
+
+| Variante | hit@1 | hit@3 | MRR | Temps de recherche |
+|---|---|---|---|---|
+| Vecteurs | 72 % | 92 % | 0,82 | 0,04 s |
+| Hybride (vecteurs + BM25, RRF) | 72 % | 90 % | 0,82 | 0,04 s |
+| Vecteurs + reranker | 90 % | 95 % | 0,93 | 2,9 s |
+| Hybride + reranker (20 candidats) | 92 % | 97 % | 0,95 | 3,3 s |
+| **Hybride + reranker (10 candidats)** | **95 %** | **97 %** | **0,97** | **1,5 s** |
+
+**Ce que l'étape 3 a montré :**
+
+- **Le reranker est le levier principal** : la bonne page arrive en tête dans 95 % des cas,
+  contre 72 % avec les seuls vecteurs. Le cross-encoder relit question et extrait ensemble,
+  au lieu de comparer deux vecteurs calculés séparément.
+- **BM25 seul n'apporte rien en moyenne, mais corrige les références exactes.** « Pompe N°7 »
+  de l'EHA (noyée par 200 pages de pompes GEA) revient en 1re position. En revanche, BM25 gêne
+  sur les questions françaises posées à des textes anglais (FDA, ICH). Le reranker arbitre
+  entre les deux, d'où la combinaison.
+- **Plus de candidats ne veut pas dire mieux :** 10 candidats font aussi bien que 20, en deux
+  fois moins de temps.
+- **Le prix, c'est la latence.** Sur un Mac de 8 Go, le reranker, l'embedding et le LLM se
+  partagent la mémoire, et la réponse passe de 6 à 13 s. Sur un PC avec une carte graphique
+  dédiée, l'écart devrait se réduire. À mesurer.
+- **Le goulot d'étranglement est maintenant le LLM.** Sur les 3 échecs restants, la bonne
+  page est trouvée 2 fois sur 3, mais le modèle 3B paraphrase « de mémoire » (définitions
+  HACCP). Prochain levier : un LLM plus gros sur le PC Windows (`qwen2.5:14b`).
+- **Correction du jeu de questions :** l'analyse des échecs a montré que 3 questions
+  (définitions de limite critique, nettoyage et désinfection, inspection ante-mortem) avaient
+  aussi leur réponse sur d'autres pages que le glossaire. Ces pages ont été ajoutées aux pages
+  acceptées, et toutes les variantes ont été remesurées avec les mêmes étiquettes.
+
+**Historique des étapes précédentes** (anciennes étiquettes, non comparables directement) :
+
+| Run | Corpus | Questions | hit@3 | Non sourcées | Global |
+|---|---|---|---|---|---|
+| [v1](eval/results/20261217-1735_baseline.md) | 3 PDF (~120 p.) | 25 | 77 % | 25 % | 76 % |
+| [v2](eval/results/20261217-1815_baseline-v2-corpus12.md) | 12 PDF (~1 000 p.) | 44 | 85 % | 14 % | 89 % |
+
+Le passage de 3 à 12 PDF a fait apparaître la régression « pompe N°7 » (le mot « pompe »
+ramenait les notices GEA) et 14 % de réponses « de mémoire », ce qui a motivé l'étape 3.
+
+**Limites de la mesure :**
+
+- **Bruit du LLM :** avec 44 questions, un écart de ±5 points sur le score global n'est pas
+  significatif. Des questions changent de résultat d'un run à l'autre sans changement de
+  recherche. Les métriques de recherche, elles, sont déterministes.
+- **Juge LLM :** un juge `qwen2.5:3b` s'est montré peu fiable, et `mistral` 7B ne tient pas en
+  8 Go à côté du RAG. Le juge est en option (`--judge`, `--judge-url`), à calibrer sur
+  quelques jugements humains.
 
 Pour ajouter une métrique sans relancer le LLM : `python eval/run_eval.py --rescore`.
 
@@ -186,7 +226,10 @@ pytest
 
 ## Pistes suivantes
 
-- Recherche hybride (BM25 + vecteurs) et reranker multilingue, à valider avec le banc d'évaluation.
+Déjà fait : recherche hybride (BM25 + vecteurs, fusion RRF) et reranker multilingue, validés
+avec le banc d'évaluation (voir [eval/results/retrieval_history.csv](eval/results/retrieval_history.csv)).
+
+- LLM plus gros (`qwen2.5:14b`) sur machine avec GPU : le goulot est désormais la génération.
 - Serveur MCP pour interroger la documentation depuis un agent (Claude Desktop, etc.).
 - Docker Compose (app + Ollama), intégration continue GitHub Actions.
 - Anonymisation des données personnelles et gestion des droits d'accès par document.

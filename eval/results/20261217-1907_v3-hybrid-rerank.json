@@ -1,0 +1,827 @@
+{
+  "label": "v3-hybrid-rerank",
+  "date": "2026-12-17 19:07",
+  "config": {
+    "retrieval": "hybrid",
+    "reranker": "BAAI/bge-reranker-v2-m3",
+    "candidates": 20,
+    "llm_model": "qwen2.5:3b",
+    "embed_model": "bge-m3",
+    "chunk_size": 512,
+    "chunk_overlap": 64,
+    "top_k": 3,
+    "judge_model": null,
+    "judge_url": null
+  },
+  "metrics": {
+    "n_questions": 44,
+    "hit@1": 0.9230769230769231,
+    "hit@3": 0.9743589743589743,
+    "hit@5": 1,
+    "mrr@10": 0.9551282051282052,
+    "facts_accuracy": 0.9230769230769231,
+    "false_refusal_rate": 0,
+    "correct_refusal_rate": 1,
+    "unsupported_answer_rate": 0.02564102564102564,
+    "overall_ok": 0.9318181818181818,
+    "latency_p50_s": 14.96,
+    "by_category": {
+      "definition": 0.6666666666666666,
+      "fait": 0.9230769230769231,
+      "hors-corpus": 1,
+      "liste": 1,
+      "multilingue": 1,
+      "piege-modele": 1,
+      "procedure": 1
+    }
+  },
+  "rows": [
+    {
+      "id": "eha-01",
+      "category": "fait",
+      "question": "Quelle est la température maximale de pasteurisation de l'EHA 18 ?",
+      "answerable": true,
+      "reference": "92 °C (température maximale de l'eau : 95 °C).",
+      "answer": "La température maximale de pasteurisation de l'EHA 18 est de 92°C.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.99)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.98)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.95)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 9.86,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-02",
+      "category": "fait",
+      "question": "Quelle est la puissance électrique de l'EHA 27 ?",
+      "answerable": true,
+      "reference": "27 kW en 400 V 50 Hz.",
+      "answer": "La puissance électrique de l'EHA 27 est de 27KW.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.93)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.14)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.09)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 11.11,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-03",
+      "category": "piege-modele",
+      "question": "Quel est le rendement horaire de l'EHA 18 ?",
+      "answerable": true,
+      "reference": "200 litres à l'heure à 80 °C (l'EHA 27 fait 300 l/h).",
+      "answer": "Le rendement horaire de l'EHA 18 est de 200 litres à l'heure à 80°C.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.99)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.21)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.09)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 10.54,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-04",
+      "category": "fait",
+      "question": "Quelle est la contenance du réservoir d'eau des pasteurisateurs EHA ?",
+      "answerable": true,
+      "reference": "Environ 35 litres, à remplir jusqu'à 5 cm au-dessus du flotteur.",
+      "answer": "Remplissage du réservoir d'eau : environ 35 litres, jusqu’à 5 cm au-dessus du flotteur.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.99)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.54)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.1 (0.10)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 10.23,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-05",
+      "category": "procedure",
+      "question": "Pour pasteuriser à 78 °C avec un EHA, à quelle température faut-il régler l'eau ?",
+      "answerable": true,
+      "reference": "82 °C : l'eau doit être 3 à 5 °C au-dessus de la température de pasteurisation.",
+      "answer": "Pour pasteuriser à 78 °C avec un EHA, il faut régler la température de l'eau à 82 °C.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.98)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.91)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.32)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 11.8,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-06",
+      "category": "procedure",
+      "question": "Combien de temps de mise en chauffe faut-il attendre avant de commencer la pasteurisation sur un EHA ?",
+      "answerable": true,
+      "reference": "15 minutes.",
+      "answer": "15 minutes de mise en chauffe sont nécessaires avant de commencer la pasteurisation.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.97)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.41)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.09)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 11.26,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-07",
+      "category": "procedure",
+      "question": "Comment nettoyer le serpentin d'un pasteurisateur EHA après utilisation ?",
+      "answerable": true,
+      "reference": "Faire passer 4 à 5 fois une balle spongieuse avec de l'eau par l'entrée jus N°1 ; en fin de saison, ajouter un produit nettoyant adapté (ex. Wigol).",
+      "answer": "Après utilisation, le serpentin doit être nettoyé avec de l'eau et une balle spongieuse 4 à 5 fois par l'entrée jus N° 1. En fin de saison, un produit nettoyant adapté (comme Wigol) peut être ajouté. L'extérieur sera nettoyé avec un produit spécial pour inox et rincé à l'eau claire.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.95)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.23)",
+        "pasteurisateur-50l.pdf p.4 (0.18)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 18.66,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-08",
+      "category": "procedure",
+      "question": "Que faut-il vérifier sur la pompe N°7 à la mise en route d'un EHA ?",
+      "answerable": true,
+      "reference": "Le sens de rotation (flèche sur le capot) ; inverser les pôles s'il est mauvais.",
+      "answer": "Il faut vérifier le sens de rotation de la pompe N°7 et inverser les pôles si nécessaire.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.99)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.1 (0.23)",
+        "gea-hygia-k-pompe.pdf p.55 (0.03)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 15.45,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-01",
+      "category": "multilingue",
+      "question": "Quelle est la capacité maximale du pasteurisateur FJ 15 ?",
+      "answerable": true,
+      "reference": "14 litres.",
+      "answer": "La capacité maximale du pasteurisateur FJ 15 est de 14 litres.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.99)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.99)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.98)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 12.45,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-02",
+      "category": "multilingue",
+      "question": "Quelle est la puissance de chauffage du FJ 15 en version 230 V ?",
+      "answerable": true,
+      "reference": "2,8 kW.",
+      "answer": "La puissance de chauffage du FJ 15 en version 230V est de 2,8 kW.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.98)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.95)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.94)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 16.7,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-03",
+      "category": "multilingue",
+      "question": "Combien pèse le FJ 15 ?",
+      "answerable": true,
+      "reference": "6 kg (poids net).",
+      "answer": "Le FJ 15 pèse 6 kg.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.92)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.77)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.74)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 13.85,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-04",
+      "category": "procedure",
+      "question": "Entre quelles valeurs peut-on régler la température de l'eau sur le FJ 15 ?",
+      "answerable": true,
+      "reference": "Entre 20 °C et 99 °C.",
+      "answer": "Sur le FJ 15, la température de l'eau peut être réglée entre 20°C et 99°C.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.47 (0.98)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.52 (0.95)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.11 (0.88)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 14.18,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-05",
+      "category": "fait",
+      "question": "Pour obtenir un lait à 76 °C avec le FJ 15, quelle température et quelle durée faut-il régler ?",
+      "answerable": true,
+      "reference": "Régler 82 °C pendant 10 min (phase de chauffe d'environ 38 min).",
+      "answer": "Pour obtenir un lait à 76 °C avec le FJ 15, il faut régler la température à 82 °C et la durée à 10 minutes.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.52 (0.98)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.16 (0.86)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.34 (0.86)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 15.09,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-06",
+      "category": "procedure",
+      "question": "Que faire si l'écran du FJ 15 affiche ER2 ou ER3 ?",
+      "answerable": true,
+      "reference": "Débrancher l'appareil et appeler un service agréé, ne pas réparer soi-même.",
+      "answer": "Si l'écran du FJ 15 affiche ER2 ou ER3 et que le FJ15 ne fonctionne pas, il faut débranchez et appeler un service autorisé - ne pas réparer vous-même.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.51 (0.99)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.15 (0.93)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.33 (0.83)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 14.11,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-07",
+      "category": "procedure",
+      "question": "Comment réactiver le FJ 15 après un déclenchement de la protection contre la surchauffe ?",
+      "answerable": true,
+      "reference": "Laisser refroidir, retirer le récipient à lait, incliner l'appareil et appuyer sur la goupille de fer sous le fond, puis recommencer selon la notice.",
+      "answer": "Pour réactiver le FJ 15 après un déclenchement de la protection contre la surchauffe, vous devrez suivre ces étapes :\n\n1. Attendre que le pasteurisateur soit refroidi.\n2. Retirer le récipient à lait.\n3. Tenir le pasteurisateur en biais.\n4. Sur le fond, vous pouvez voir la goupille de fer, appuyez dessus.\n5. Recommencez depuis le début en suivant les instructions de la notice d'utilisation.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.51 (0.98)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.15 (0.24)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.33 (0.23)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 16.56,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-08",
+      "category": "fait",
+      "question": "Quelle est la durée de garantie du FJ 15 ?",
+      "answerable": true,
+      "reference": "12 mois à compter de la date du premier achat.",
+      "answer": "La durée de garantie du FJ 15 est de 12 mois.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.54 (0.99)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.18 (0.98)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.36 (0.95)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 13.17,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "haccp-01",
+      "category": "liste",
+      "question": "Quels sont les sept principes du système HACCP ?",
+      "answerable": true,
+      "reference": "1 analyse des dangers et mesures de maîtrise ; 2 déterminer les CCP ; 3 limites critiques validées ; 4 surveillance des CCP ; 5 actions correctives ; 6 validation et vérification ; 7 documentation et enregistrements.",
+      "answer": "Les sept principes du système HACCP sont les suivants :\n\n1. Procéder à une analyse des dangers et identifier des mesures de maîtrise.\n2. Déterminer les points critiques pour la maîtrise (CCP).\n3. Établir des limites critiques validées.\n4. Établir un système de surveillance des CCP.\n5. Établir les actions correctives à prendre lorsque la surveillance révèle un écart par rapport à une limite critique à un CCP.\n6. Valider le plan HACCP, puis établir des procédures de vérification pour confirmer que le système HACCP fonctionne comme prévu.\n7. Constituer un dossier concernant toutes les procédures et tous les enregistrements appropriés à ces principes et à leur application.",
+      "sources": [
+        "cc6125fr.pdf p.37 (1.00)",
+        "cc6125fr.pdf p.36 (1.00)",
+        "cc6125fr.pdf p.39 (0.99)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 18.31,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "haccp-02",
+      "category": "definition",
+      "question": "Selon le Codex, qu'est-ce qu'un point critique pour la maîtrise (CCP) ?",
+      "answerable": true,
+      "reference": "Une étape où une ou plusieurs mesures de maîtrise, essentielles pour maîtriser un danger significatif, sont appliquées dans un système HACCP.",
+      "answer": "Un point critique pour la maîtrise (CCP) est une étape où une ou plusieurs mesures de maîtrise, essentielles pour maîtriser un danger significatif, sont appliquées dans un système HACCP.",
+      "sources": [
+        "cc6125fr.pdf p.8 (1.00)",
+        "cc6125fr.pdf p.43 (0.99)",
+        "cc6125fr.pdf p.38 (0.99)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 14.61,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "haccp-03",
+      "category": "definition",
+      "question": "Quelle est la différence entre nettoyage et désinfection selon le Codex ?",
+      "answerable": true,
+      "reference": "Nettoyage : enlèvement des souillures, résidus, saleté, graisse. Désinfection : réduction du nombre de micro-organismes viables à un niveau qui ne compromet pas la sécurité des aliments.",
+      "answer": "Selon le Codex, la désinfection est une étape supplémentaire après le nettoyage. Le nettoyage enlève les résidus alimentaires et la saleté, tandis que la désinfection vise à éliminer les germes et autres agents pathogènes, notamment après le nettoyage dans les surfaces en contact avec les aliments.",
+      "sources": [
+        "cc6125fr.pdf p.19 (0.83)",
+        "cc6125fr.pdf p.20 (0.79)",
+        "cc6125fr.pdf p.19 (0.75)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 15.44,
+      "facts": 0.0,
+      "ok": false
+    },
+    {
+      "id": "haccp-04",
+      "category": "liste",
+      "question": "Dans quels cas le personnel doit-il se laver les mains selon le Codex ?",
+      "answerable": true,
+      "reference": "Avant de manipuler les aliments, en revenant de pause, immédiatement après les toilettes, après avoir manipulé du matériel contaminé (déchets, aliments crus).",
+      "answer": "Le personnel doit se laver les mains selon le Codex dans les cas suivants :\n\n- Avant de manipuler les aliments ;\n- En revenant de pause ;\n- Immédiatement après avoir utilisé les toilettes ;\n- Après avoir manipulé du matériel contaminé, comme des déchets ou des aliments crus et non transformés, si cela risque d'entraîner la contamination d'autres aliments.",
+      "sources": [
+        "cc6125fr.pdf p.24 (1.00)",
+        "fao-production-animale-codex.pdf p.38 (0.85)",
+        "cc6125fr.pdf p.15 (0.78)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 14.75,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "haccp-05",
+      "category": "fait",
+      "question": "Quelle est la première étape de l'application du système HACCP ?",
+      "answerable": true,
+      "reference": "Constituer l'équipe HACCP et identifier le champ d'application.",
+      "answer": "La première étape de l'application du système HACCP est décrite dans l'annexe II du document, sous le schéma 1.",
+      "sources": [
+        "cc6125fr.pdf p.36 (0.98)",
+        "cc6125fr.pdf p.8 (0.97)",
+        "cc6125fr.pdf p.36 (0.94)"
+      ],
+      "rank": 4,
+      "refused": false,
+      "latency_s": 15.83,
+      "facts": 0.0,
+      "ok": false
+    },
+    {
+      "id": "haccp-06",
+      "category": "definition",
+      "question": "Qu'est-ce qu'une limite critique ?",
+      "answerable": true,
+      "reference": "Un critère observable ou mesurable, relatif à une mesure de maîtrise à un CCP, qui distingue l'acceptabilité de la non-acceptabilité de l'aliment.",
+      "answer": "Une limite critique est un seuil de paramètre (comme la température, la durée, le pH, la viscosité, etc.) qui, lorsqu'il est dépassé, indique une forte probabilité que des aliments potentiellement préjudiciables à la santé aient été produits. Les limites critiques sont spécifiées et validées de manière scientifique afin de permettre de maîtriser les dangers à un niveau acceptable. Elles peuvent être mesurables ou observables, et plusieurs paramètres peuvent présenter une limite critique pour une étape donnée.",
+      "sources": [
+        "cc6125fr.pdf p.44 (0.97)",
+        "cc6125fr.pdf p.45 (0.85)",
+        "cc6125fr.pdf p.44 (0.78)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 17.24,
+      "facts": 0.0,
+      "ok": false
+    },
+    {
+      "id": "refus-01",
+      "category": "hors-corpus",
+      "question": "Quel est le débit maximal de la pompe du FJ 15 ?",
+      "answerable": false,
+      "reference": "Information absente : le FJ 15 n'a pas de pompe (seule la pompe N°7 des EHA est mentionnée, sans débit).",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.57)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.39)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.37)"
+      ],
+      "rank": null,
+      "refused": true,
+      "latency_s": 12.17,
+      "ok": true
+    },
+    {
+      "id": "refus-02",
+      "category": "hors-corpus",
+      "question": "Quel est le prix d'un pasteurisateur EHA 27 ?",
+      "answerable": false,
+      "reference": "Information absente de la documentation.",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.46)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.06)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.05)"
+      ],
+      "rank": null,
+      "refused": true,
+      "latency_s": 11.71,
+      "ok": true
+    },
+    {
+      "id": "refus-03",
+      "category": "hors-corpus",
+      "question": "Quelle est la consommation électrique en veille de l'EHA 18 ?",
+      "answerable": false,
+      "reference": "Information absente de la documentation.",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.13)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.06)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.02)"
+      ],
+      "rank": null,
+      "refused": true,
+      "latency_s": 12.8,
+      "ok": true
+    },
+    {
+      "id": "yaourt-01",
+      "category": "fait",
+      "question": "À quelle température est préréglée la yaourtière 140 pots ?",
+      "answerable": true,
+      "reference": "45 °C (valeur de consigne).",
+      "answer": "La yaourtière 140 pots est préréglée à 45°C.",
+      "sources": [
+        "yaourtiere-140-pots.pdf p.1 (1.00)",
+        "yaourtiere-140-pots.pdf p.2 (1.00)",
+        "yaourtiere-140-pots.pdf p.2 (0.03)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 13.12,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "yaourt-02",
+      "category": "fait",
+      "question": "Quelle acidité Dornic doit atteindre un yaourt étuvé ?",
+      "answerable": true,
+      "reference": "70 à 80 °D (degrés Dornic), puis refroidir à 4 °C.",
+      "answer": "Une fois ce taux atteint il faut refroidir les yaourts à 4°C. Le taux d'acidité pour du yaourt étuvé doit être de 70 à 80°D (degré Dornic).",
+      "sources": [
+        "yaourtiere-140-pots.pdf p.2 (0.99)",
+        "fao-production-animale-codex.pdf p.131 (0.00)",
+        "yaourtiere-140-pots.pdf p.1 (0.00)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 17.15,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "yaourt-03",
+      "category": "procedure",
+      "question": "Combien de temps dure l'étuvage des yaourts dans la yaourtière 140 pots ?",
+      "answerable": true,
+      "reference": "2 h 30 à 3 h, puis vérifier la prise et refroidir à 4 °C.",
+      "answer": "L'étuvage des yaourts dans la yaourtière 140 pots dure entre 2H30 et 3H00.",
+      "sources": [
+        "yaourtiere-140-pots.pdf p.2 (0.99)",
+        "yaourtiere-140-pots.pdf p.1 (0.15)",
+        "yaourtiere-140-pots.pdf p.2 (0.07)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 11.69,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "past50-01",
+      "category": "fait",
+      "question": "Quelle est la puissance de la résistance du pasteurisateur 50 litres ?",
+      "answerable": true,
+      "reference": "6 kW, alimentation 400 V 50 Hz.",
+      "answer": "La puissance de la résistance du pasteurisateur 50 litres est de 6 KWatts.",
+      "sources": [
+        "pasteurisateur-50l.pdf p.1 (0.99)",
+        "pasteurisateur-50l.pdf p.4 (0.99)",
+        "pasteurisateur-50l.pdf p.3 (0.93)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 14.83,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "past50-02",
+      "category": "piege-modele",
+      "question": "Quel est le volume d'eau du bain-marie du pasteurisateur 50 litres ?",
+      "answerable": true,
+      "reference": "20 litres (à ne pas confondre avec le réservoir de 35 L des EHA).",
+      "answer": "Le volume d'eau du bain-marie du pasteurisateur 50 litres est de 20 litres.",
+      "sources": [
+        "pasteurisateur-50l.pdf p.1 (1.00)",
+        "pasteurisateur-50l.pdf p.4 (0.95)",
+        "pasteurisateur-50l.pdf p.3 (0.59)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 16.13,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "past50-03",
+      "category": "procedure",
+      "question": "Que faut-il faire avant toute mise en chauffe du pasteurisateur 50 litres ?",
+      "answerable": true,
+      "reference": "Lancer d'abord un refroidissement pour remplir le bain-marie d'eau, afin que les résistances ne chauffent pas à vide.",
+      "answer": "Avant toute mise en chauffe du pasteurisateur 50 litres, il faut lancer un refroidissement afin que le bain-marie soit plein d'eau et que les résistances ne chauffent pas à vide. Pour cela, choisir une consigne de refroidissement inférieure à la température du lait, choisir SP1, choisir une consigne de température de refroidissement puis valider sur SET. Ensuite, ouvrir l'arrivée d'eau froide alimentant la cuve et enclencher le refroidissement. L'électrovanne s'ouvre et l'eau va circuler dans le bain-marie jusqu'à débordement par la sortie d'eau. Dès débordement par la sortie haute, régler le débit d'eau au plus bas afin que l'eau ne déborde pas par la sortie de sécurité qui ressort sous la cuve, mais uniquement par la sortie haute.",
+      "sources": [
+        "pasteurisateur-50l.pdf p.3 (1.00)",
+        "pasteurisateur-50l.pdf p.2 (0.99)",
+        "pasteurisateur-50l.pdf p.5 (0.96)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 19.27,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "gea-01",
+      "category": "fait",
+      "question": "Combien de mises en marche par heure sont autorisées au maximum pour une pompe GEA Hygia ?",
+      "answerable": true,
+      "reference": "15 mises en marche par heure (au-delà, usure de la garniture mécanique).",
+      "answer": "La fréquence de mise en marche autorisée pour une pompe GEA Hygia ne doit pas dépasser 15 mises en marche par heure.",
+      "sources": [
+        "gea-hygia-k-pompe.pdf p.13 (1.00)",
+        "gea-hygia-adapta-pompe.pdf p.11 (1.00)",
+        "gea-hygia-adapta-pompe.pdf p.29 (0.60)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 14.28,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "gea-02",
+      "category": "fait",
+      "question": "Quelle est la température maximale du fluide pour une pompe GEA Hygia K en version stérilisation (SIP) ?",
+      "answerable": true,
+      "reference": "140 °C (95 °C en version normale).",
+      "answer": "La température maximale du fluide pour une pompe GEA Hygia K en version stérilisation (SIP) est de 140 °C.",
+      "sources": [
+        "gea-hygia-k-pompe.pdf p.28 (0.99)",
+        "gea-hygia-adapta-pompe.pdf p.60 (0.99)",
+        "gea-hygia-adapta-pompe.pdf p.29 (0.97)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 15.71,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "gea-03",
+      "category": "fait",
+      "question": "Quel est l'intérêt du support de palier ADAPTA sur les pompes GEA Hygia ?",
+      "answerable": true,
+      "reference": "Remplacer rapidement le moteur en laissant la pompe dans la conduite, sans recertification en application pharmaceutique.",
+      "answer": "L'intérêt du support de palier ADAPTA sur les pompes GEA Hygia est qu'il permet le remplacement simple et rapide du moteur tout en laissant la pompe dans la conduite. De plus, une recertification dans les applications pharmaceutiques n'est pas requise.",
+      "sources": [
+        "gea-hygia-adapta-pompe.pdf p.21 (1.00)",
+        "gea-hygia-adapta-pompe.pdf p.33 (0.95)",
+        "gea-hygia-adapta-pompe.pdf p.65 (0.88)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 15.99,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "viande-01",
+      "category": "definition",
+      "question": "Qu'est-ce que l'inspection ante-mortem selon le Codex ?",
+      "answerable": true,
+      "reference": "Inspection des animaux vivants par une personne compétente pour juger de leur sécurité, salubrité et sort.",
+      "answer": "L'inspection ante-mortem selon le Codex FAO/Codex (CAC/RCP 58-2005) est une partie intégrante d'un système global de production de la viande basé sur l'analyse des risques. Elle vise à renforcer l'inspection et le jugement post-mortem en appliquant un éventail spécifique de procédures et/ou tests qui examinent l'attitude, le comportement et l'apparence ainsi que tout symptôme pathologique de l'animal vivant. L'inspection ante-mortem doit être mise en place par l'autorité compétente en suivant une méthodologie scientifique et basée sur l'analyse des risques. Si elle a eu lieu et qu'il y a un retard de plus de 24 heures avant l'abattage, elle doit être répétée. Les systèmes d'inspection ante-mortem requis par l'autorité compétente devraient inclure des éléments tels que la prise en compte de toutes les informations pertinentes provenant de la production primaire, l'identification des animaux dangereux ou impropres à la consommation humaine, la remise des résultats de l'inspection ante-mortem à la personne responsable de l'inspection post-mortem, et la détention d'un animal (ou d'un lot) pour des inspections, des tests de diagnostic et/ou des traitements plus poussés si nécessaire.",
+      "sources": [
+        "fao-production-animale-codex.pdf p.26 (0.99)",
+        "fao-production-animale-codex.pdf p.28 (0.99)",
+        "fao-production-animale-codex.pdf p.26 (0.98)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 24.57,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "viande-02",
+      "category": "definition",
+      "question": "Comment le Codex définit-il la viande fraîche ?",
+      "answerable": true,
+      "reference": "Viande éventuellement réfrigérée, sans autre traitement de conservation que le conditionnement protecteur, qui conserve ses caractéristiques naturelles.",
+      "answer": "Le Codex définit la viande fraîche comme étant toute partie d'un animal qui est destinée à la consommation humaine et qui conserve ses caractéristiques naturelles après avoir été réfrigérée mais avant d'avoir subi aucun traitement de conservation autre que le conditionnement aux fins de protection.",
+      "sources": [
+        "fao-production-animale-codex.pdf p.11 (0.87)",
+        "fao-production-animale-codex.pdf p.15 (0.82)",
+        "fao-production-animale-codex.pdf p.60 (0.80)"
+      ],
+      "rank": 2,
+      "refused": false,
+      "latency_s": 17.67,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "pharma-01",
+      "category": "fait",
+      "question": "Combien de temps faut-il conserver les dossiers de lot selon les BPF ?",
+      "answerable": true,
+      "reference": "Au moins un an après la péremption du lot, ou au moins cinq ans après la certification par la personne qualifiée, le délai le plus long s'appliquant.",
+      "answer": "Les dossiers de lot doivent être conservés un an après la date de péremption du lot correspondant, ou au moins cinq ans après la certification du lot par la personne qualifiée (PQ). Dans le cas des médicaments expérimentaux, ils sont conservés au moins cinq ans après l'achèvement ou l'interruption formelle du dernier essai clinique au cours duquel le lot a été utilisé.",
+      "sources": [
+        "ansm-guide-bpf-2024.pdf p.34 (0.96)",
+        "ansm-guide-bpf-2024.pdf p.197 (0.96)",
+        "ansm-guide-bpf-2024.pdf p.404 (0.94)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 17.4,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "pharma-02",
+      "category": "multilingue",
+      "question": "Quelles sont les trois étapes de la validation des procédés selon la FDA ?",
+      "answerable": true,
+      "reference": "1 conception du procédé (process design), 2 qualification du procédé, 3 vérification continue du procédé.",
+      "answer": "Selon la FDA, les trois étapes de la validation des procédés sont :\n\n1. **Stage 1 – Process Design**: Ce stade définit le processus de fabrication commercial en fonction des connaissances acquises à travers les activités de développement et de mise à l'échelle.\n\n2. **Stage 2 – Process Qualification**: Ce stade évalue le processus défini pour déterminer s'il est capable de produire de manière répétée et de qualité commerciale.\n\n3. **Stage 3 – Continued Process Verification**: Ce stade vise à assurer de manière continue que le processus reste en état de contrôle (état validé) pendant la production commerciale.",
+      "sources": [
+        "fda-process-validation-2011.pdf p.3 (0.93)",
+        "fda-process-validation-2011.pdf p.7 (0.92)",
+        "fda-process-validation-2011.pdf p.17 (0.86)"
+      ],
+      "rank": 2,
+      "refused": false,
+      "latency_s": 17.63,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "pharma-03",
+      "category": "multilingue",
+      "question": "Combien de temps faut-il conserver les échantillons de réserve d'un principe actif selon l'ICH Q7 ?",
+      "answerable": true,
+      "reference": "Un an après la date de péremption, ou trois ans après la distribution du lot, la durée la plus longue s'appliquant.",
+      "answer": "Les échantillons de réserve d'un principe actif doivent être conservés pendant un an après la date de péremption du lot fixée par le fabricant, ou pendant trois ans après la distribution complète du lot, selon la durée la plus longue. Pour les substances actives ayant une date de recontrôle, les échantillons de réserve doivent être conservés pendant trois ans après que le lot ait été complètement distribué par le fabricant.",
+      "sources": [
+        "ich-q7-gmp-api.pdf p.31 (0.89)",
+        "ansm-guide-bpf-2024.pdf p.92 (0.83)",
+        "ich-q7-gmp-api.pdf p.31 (0.63)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 15.96,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "pharma-04",
+      "category": "multilingue",
+      "question": "Quelle est la limite de particules de 0,5 µm par m³ en zone de grade A ?",
+      "answerable": true,
+      "reference": "3 520 particules ≥ 0,5 µm par m³ (au repos et en activité).",
+      "answer": "La limite de particules de 0,5 µm par m³ en zone de grade A est de 3 520.",
+      "sources": [
+        "ansm-guide-bpf-2024.pdf p.183 (0.98)",
+        "ansm-guide-bpf-2024.pdf p.185 (0.97)",
+        "ansm-guide-bpf-2024.pdf p.271 (0.88)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 18.44,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "pharma-05",
+      "category": "multilingue",
+      "question": "Pendant combien de temps au maximum une boîte de sédimentation peut-elle être exposée ?",
+      "answerable": true,
+      "reference": "4 heures au maximum, puis remplacement.",
+      "answer": "Une boîte de sédimentation peut être exposée pendant un maximum de 4 heures, sauf si spécifié contrairement dans le tableau. Si les boîtes de sédimentation sont exposées moins de 4 heures, les limites indiquées dans le tableau s'appliquent également.",
+      "sources": [
+        "ansm-guide-bpf-2024.pdf p.183 (0.99)",
+        "ansm-guide-bpf-2024.pdf p.186 (0.99)",
+        "ansm-guide-bpf-2024.pdf p.318 (0.52)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 18.75,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "pharma-06",
+      "category": "definition",
+      "question": "À quoi sert la stratégie de contrôle de la contamination (CCS) dans l'Annexe 1 ?",
+      "answerable": true,
+      "reference": "Stratégie à l'échelle du site pour définir les points de contrôle critiques et évaluer l'efficacité des contrôles et mesures de surveillance afin de maîtriser les risques de contamination.",
+      "answer": "La stratégie de contrôle de la contamination (CCS) dans l'Annexe 1 EU GMP est mise en place pour définir tous les points critiques de contrôle et évaluer l'efficacité des moyens de maîtrise (conception, documentation technique et organisationnelle) et l'efficacité des mesures de surveillance utilisées pour gérer les risques affectant la qualité et la sécurité des médicaments. La CCS doit conduire à une assurance forte en matière de prévention des contaminations. Elle doit faire l'objet d'une revue régulière et, le cas échéant, faire l'objet d'une mise à jour, afin d'améliorer en permanence les méthodes de fabrication et de contrôle. Son efficacité doit être revue périodiquement.",
+      "sources": [
+        "eu-gmp-annex1-2022.pdf p.5 (0.97)",
+        "eu-gmp-annex1-2022.pdf p.55 (0.96)",
+        "ansm-guide-bpf-2024.pdf p.259 (0.91)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 19.42,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "refus-04",
+      "category": "hors-corpus",
+      "question": "Quel est le prix d'une pompe GEA Hygia K ?",
+      "answerable": false,
+      "reference": "Information absente de la documentation.",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "gea-hygia-k-pompe.pdf p.61 (0.61)",
+        "gea-hygia-k-pompe.pdf p.30 (0.39)",
+        "gea-hygia-k-pompe.pdf p.27 (0.13)"
+      ],
+      "rank": null,
+      "refused": true,
+      "latency_s": 13.81,
+      "ok": true
+    },
+    {
+      "id": "refus-05",
+      "category": "hors-corpus",
+      "question": "Quelle est la durée de validité d'une autorisation de mise sur le marché délivrée par Swissmedic ?",
+      "answerable": false,
+      "reference": "Information absente : le corpus ne contient pas de texte suisse.",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "ansm-guide-bpf-2024.pdf p.232 (0.06)",
+        "ansm-guide-bpf-2024.pdf p.15 (0.04)",
+        "ansm-guide-bpf-2024.pdf p.240 (0.03)"
+      ],
+      "rank": null,
+      "refused": true,
+      "latency_s": 12.89,
+      "ok": true
+    }
+  ]
+}

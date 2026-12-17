@@ -8,3 +8,6 @@ streamlit
 fastapi
 uvicorn
 pytest
+bm25s
+PyStemmer
+sentence-transformers

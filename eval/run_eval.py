@@ -119,6 +119,9 @@ def run(args) -> dict:
 
 def config_dict(cfg, top_k, args) -> dict:
     return {
+        "retrieval": cfg.retrieval,
+        "reranker": cfg.reranker or None,
+        "candidates": cfg.candidates,
         "llm_model": cfg.llm_model,
         "embed_model": cfg.embed_model,
         "chunk_size": cfg.chunk_size,
@@ -158,6 +161,48 @@ def compute_metrics(rows: list[dict], top_k: int) -> dict:
     return m
 
 
+# --- Mode recherche seule (rapide, déterministe, sans LLM) --------------------
+def run_retrieval_only(args) -> None:
+    rag = RAG()
+    rag.build_index(show_progress=False)
+    cfg = rag.config
+    items = [it for it in load_items(args.questions) if it.answerable]
+    if args.ids:
+        items = [it for it in items if it.id in args.ids.split(",")]
+
+    ranks, times = {}, []
+    for item in items:
+        t0 = time.perf_counter()
+        retrieved = rag.retrieve(item.question, top_k=RETRIEVE_K)
+        times.append(time.perf_counter() - t0)
+        ranks[item.id] = first_relevant_rank(retrieved, item)
+
+    r = list(ranks.values())
+    row = {
+        "date": f"{datetime.now():%Y-%m-%d %H:%M}", "label": args.label, "n_questions": len(r),
+        "retrieval": cfg.retrieval, "reranker": cfg.reranker or "", "candidates": cfg.candidates,
+        "chunk_size": cfg.chunk_size,
+        **{f"hit@{k}": round(mean(hit_at_k(x, k) for x in r), 3) for k in (1, 3, 5, 10)},
+        "mrr@10": round(mean(reciprocal_rank(x) for x in r), 3),
+        "latency_p50_s": round(statistics.median(times), 2),
+        "ranks": " ".join(f"{i}:{x or '-'}" for i, x in ranks.items()),
+    }
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = RESULTS_DIR / "retrieval_history.csv"
+    new_file = not path.exists()
+    with path.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(row))
+        if new_file:
+            w.writeheader()
+        w.writerow(row)
+
+    misses = [i for i, x in ranks.items() if not hit_at_k(x, 3)]
+    print(f"{args.label}: hit@1 {pct(row['hit@1'])} · hit@3 {pct(row['hit@3'])} · hit@5 {pct(row['hit@5'])} · "
+          f"hit@10 {pct(row['hit@10'])} · MRR {row['mrr@10']:.2f} · {row['latency_p50_s']} s/question")
+    missed = ", ".join(f"{i} ({ranks[i] or '>10'})" for i in misses) or "aucune"
+    print(f"  hors top-3 : {missed}")
+
+
 # --- Sorties ----------------------------------------------------------------------
 def pct(x) -> str:
     return "—" if x != x else f"{100 * x:.0f} %"  # x != x : NaN
@@ -168,7 +213,8 @@ def to_markdown(report: dict, label: str) -> str:
     lines = [
         f"# Évaluation mini-RAG — {label}",
         "",
-        f"*{report.get('date', '')}* · {m['n_questions']} questions · LLM `{c['llm_model']}` · embeddings `{c['embed_model']}` · "
+        f"*{report.get('date', '')}* · {m['n_questions']} questions · recherche `{c.get('retrieval', 'vector')}`"
+        f"{' + reranker `' + c['reranker'] + '`' if c.get('reranker') else ''} · LLM `{c['llm_model']}` · embeddings `{c['embed_model']}` · "
         f"chunks {c['chunk_size']}/{c['chunk_overlap']} · top-k {c['top_k']}",
         "",
         "## Synthèse",
@@ -212,7 +258,7 @@ def to_markdown(report: dict, label: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-HISTORY_FIELDS = ["date", "label", "n_questions", "llm_model", "embed_model", "chunk_size", "top_k",
+HISTORY_FIELDS = ["date", "label", "n_questions", "retrieval", "reranker", "llm_model", "embed_model", "chunk_size", "top_k",
                   "hit@1", "hit@3", "mrr@10", "facts_accuracy", "false_refusal_rate",
                   "correct_refusal_rate", "unsupported_answer_rate", "judge_correct", "judge_faithful",
                   "overall_ok", "latency_p50_s"]
@@ -235,8 +281,9 @@ def rebuild_history() -> None:
             m, c = rep["metrics"], rep["config"]
             w.writerow({
                 "date": rep.get("date", ""), "label": rep.get("label", ""), "n_questions": m["n_questions"],
+                "retrieval": c.get("retrieval", "vector"), "reranker": c.get("reranker") or "",
                 **{k: c[k] for k in ("llm_model", "embed_model", "chunk_size", "top_k")},
-                **{k: (round(m[k], 3) if isinstance(m.get(k), float) else m.get(k, "")) for k in HISTORY_FIELDS[7:]},
+                **{k: (round(m[k], 3) if isinstance(m.get(k), float) else m.get(k, "")) for k in HISTORY_FIELDS[9:]},
             })
 
 
@@ -254,6 +301,8 @@ def rescore() -> None:
         stem = path.stem
         rep.setdefault("label", stem.split("_", 1)[1])
         rep.setdefault("date", datetime.strptime(stem.split("_", 1)[0], "%Y%m%d-%H%M").strftime("%Y-%m-%d %H:%M"))
+        rep["config"].setdefault("retrieval", "vector")
+        rep["config"].setdefault("reranker", None)
         rep["metrics"] = compute_metrics(rep["rows"], rep["config"]["top_k"])
         write_report(rep, stem)
         print(f"recalculé : {stem}")
@@ -270,6 +319,8 @@ def main():
     p.add_argument("--judge-url", default=os.environ.get("MINI_RAG_JUDGE_URL"),
                    help="URL d'un autre serveur Ollama pour le juge (ex. http://192.168.1.20:11434)")
     p.add_argument("--ids", default=None, help="sous-ensemble d'ids séparés par des virgules")
+    p.add_argument("--retrieval-only", action="store_true",
+                   help="mesure seulement la recherche (hit@k, MRR) : rapide, sans LLM")
     p.add_argument("--rescore", action="store_true",
                    help="recalcule les rapports existants (nouvelles métriques) sans relancer le LLM")
     args = p.parse_args()
@@ -280,6 +331,9 @@ def main():
 
     if args.rescore:
         rescore()
+        return
+    if args.retrieval_only:
+        run_retrieval_only(args)
         return
 
     report = run(args)

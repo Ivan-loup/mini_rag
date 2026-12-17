@@ -1,3 +1,6 @@
-date,label,n_questions,llm_model,embed_model,chunk_size,top_k,hit@1,hit@3,mrr@10,facts_accuracy,false_refusal_rate,correct_refusal_rate,unsupported_answer_rate,judge_correct,judge_faithful,overall_ok,latency_p50_s
-2026-12-17 17:35,baseline,25,qwen2.5:3b,bge-m3,512,3,0.636,0.773,0.727,0.75,0.091,1,0.25,,,0.76,5.39
-2026-12-17 18:15,baseline-v2-corpus12,44,qwen2.5:3b,bge-m3,512,3,0.667,0.846,0.761,0.91,0.051,1,0.135,,,0.886,5.1
+date,label,n_questions,retrieval,reranker,llm_model,embed_model,chunk_size,top_k,hit@1,hit@3,mrr@10,facts_accuracy,false_refusal_rate,correct_refusal_rate,unsupported_answer_rate,judge_correct,judge_faithful,overall_ok,latency_p50_s
+2026-12-17 17:35,baseline,25,vector,,qwen2.5:3b,bge-m3,512,3,0.636,0.773,0.727,0.75,0.091,1,0.25,,,0.76,5.39
+2026-12-17 18:15,baseline-v2-corpus12,44,vector,,qwen2.5:3b,bge-m3,512,3,0.667,0.846,0.761,0.91,0.051,1,0.135,,,0.886,5.1
+2026-12-17 18:45,v3-vector,44,vector,,qwen2.5:3b,bge-m3,512,3,0.718,0.923,0.825,0.91,0.051,1,0.054,,,0.886,5.88
+2026-12-17 19:07,v3-hybrid-rerank,44,hybrid,BAAI/bge-reranker-v2-m3,qwen2.5:3b,bge-m3,512,3,0.923,0.974,0.955,0.923,0,1,0.026,,,0.932,14.96
+2026-12-17 19:27,v3-hybrid-rerank-10cand,44,hybrid,BAAI/bge-reranker-v2-m3,qwen2.5:3b,bge-m3,512,3,0.949,0.974,0.968,0.923,0,1,0.026,,,0.932,12.635

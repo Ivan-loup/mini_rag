@@ -21,7 +21,11 @@ cfg = rag.config
 
 st.set_page_config(page_title="Assistant technique agro", page_icon="🏭")
 st.title("🏭 Assistant technique — machines & procédés")
-st.caption(f"LLM local : {cfg.llm_model} · Embeddings : {cfg.embed_model} · Base : Chroma")
+recherche = "hybride (vecteurs + BM25)" if cfg.retrieval == "hybrid" else "vectorielle"
+st.caption(
+    f"LLM local : {cfg.llm_model} · Embeddings : {cfg.embed_model} · Recherche {recherche}"
+    + (" + reranker" if cfg.reranker else "")
+)
 
 with st.sidebar:
     st.header("Index")
@@ -56,7 +60,7 @@ if question:
         with st.expander("Sources utilisées"):
             for s in result.sources:
                 score = f"{s.score:.2f}" if s.score is not None else "n/a"
-                st.markdown(f"**{s.title or s.file_name}** — page {s.page} (similarité {score})")
+                st.markdown(f"**{s.title or s.file_name}** — page {s.page} (score {score})")
                 st.caption(s.text[:400] + "…")
 
     st.session_state.messages.append({"role": "assistant", "content": result.answer})

@@ -33,6 +33,13 @@ class Config:
     chunk_overlap: int = field(default_factory=lambda: int(_env("CHUNK_OVERLAP", "64")))
     top_k: int = field(default_factory=lambda: int(_env("TOP_K", "3")))
 
+    # Recherche : "vector" (sémantique seule) ou "hybrid" (sémantique + BM25, fusion RRF)
+    retrieval: str = field(default_factory=lambda: _env("RETRIEVAL", "hybrid"))
+    # Reranker cross-encoder (modèle Hugging Face) ; vide = désactivé
+    reranker: str = field(default_factory=lambda: _env("RERANKER", "BAAI/bge-reranker-v2-m3"))
+    # Nombre de candidats passés à la fusion / au reranker avant de garder top_k
+    candidates: int = field(default_factory=lambda: int(_env("CANDIDATES", "10")))
+
 
 def get_config() -> Config:
     return Config()

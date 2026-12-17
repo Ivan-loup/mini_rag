@@ -5,7 +5,9 @@
     "chunk_size": 512,
     "chunk_overlap": 64,
     "top_k": 3,
-    "judge_model": null
+    "judge_model": null,
+    "retrieval": "vector",
+    "reranker": null
   },
   "metrics": {
     "n_questions": 25,
