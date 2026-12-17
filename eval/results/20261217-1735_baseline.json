@@ -1,0 +1,480 @@
+{
+  "config": {
+    "llm_model": "qwen2.5:3b",
+    "embed_model": "bge-m3",
+    "chunk_size": 512,
+    "chunk_overlap": 64,
+    "top_k": 3,
+    "judge_model": null
+  },
+  "metrics": {
+    "n_questions": 25,
+    "hit@1": 0.6363636363636364,
+    "hit@3": 0.7727272727272727,
+    "hit@5": 0.8636363636363636,
+    "mrr@10": 0.7272727272727273,
+    "facts_accuracy": 0.75,
+    "false_refusal_rate": 0.09090909090909091,
+    "correct_refusal_rate": 1,
+    "overall_ok": 0.76,
+    "latency_p50_s": 5.39,
+    "by_category": {
+      "definition": 0.3333333333333333,
+      "fait": 0.6666666666666666,
+      "hors-corpus": 1,
+      "liste": 1,
+      "multilingue": 1,
+      "piege-modele": 1,
+      "procedure": 0.7142857142857143
+    }
+  },
+  "rows": [
+    {
+      "id": "eha-01",
+      "category": "fait",
+      "question": "Quelle est la température maximale de pasteurisation de l'EHA 18 ?",
+      "answerable": true,
+      "reference": "92 °C (température maximale de l'eau : 95 °C).",
+      "answer": "La température maximale de pasteurisation de l'EHA 18 est de 92°C.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.50)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.44)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.39)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 9.16,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-02",
+      "category": "fait",
+      "question": "Quelle est la puissance électrique de l'EHA 27 ?",
+      "answerable": true,
+      "reference": "27 kW en 400 V 50 Hz.",
+      "answer": "La puissance électrique de l'EHA 27 est de 27KW.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.43)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.34)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.30)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 6.92,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-03",
+      "category": "piege-modele",
+      "question": "Quel est le rendement horaire de l'EHA 18 ?",
+      "answerable": true,
+      "reference": "200 litres à l'heure à 80 °C (l'EHA 27 fait 300 l/h).",
+      "answer": "Le rendement horaire de l'EHA 18 est de 200 litres à l'heure à 80°C.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.42)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.32)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.30)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 5.08,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-04",
+      "category": "fait",
+      "question": "Quelle est la contenance du réservoir d'eau des pasteurisateurs EHA ?",
+      "answerable": true,
+      "reference": "Environ 35 litres, à remplir jusqu'à 5 cm au-dessus du flotteur.",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.50)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.45)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.9 (0.42)"
+      ],
+      "rank": 2,
+      "refused": true,
+      "latency_s": 4.33,
+      "facts": 0.0,
+      "ok": false
+    },
+    {
+      "id": "eha-05",
+      "category": "procedure",
+      "question": "Pour pasteuriser à 78 °C avec un EHA, à quelle température faut-il régler l'eau ?",
+      "answerable": true,
+      "reference": "82 °C : l'eau doit être 3 à 5 °C au-dessus de la température de pasteurisation.",
+      "answer": "Pour pasteuriser à 78 °C avec un EHA, il faut régler la température de l'eau à 82 °C.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.57)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.49)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.48)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 5.48,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-06",
+      "category": "procedure",
+      "question": "Combien de temps de mise en chauffe faut-il attendre avant de commencer la pasteurisation sur un EHA ?",
+      "answerable": true,
+      "reference": "15 minutes.",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.51)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.13 (0.44)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.16 (0.44)"
+      ],
+      "rank": 1,
+      "refused": true,
+      "latency_s": 4.25,
+      "facts": 0.0,
+      "ok": false
+    },
+    {
+      "id": "eha-07",
+      "category": "procedure",
+      "question": "Comment nettoyer le serpentin d'un pasteurisateur EHA après utilisation ?",
+      "answerable": true,
+      "reference": "Faire passer 4 à 5 fois une balle spongieuse avec de l'eau par l'entrée jus N°1 ; en fin de saison, ajouter un produit nettoyant adapté (ex. Wigol).",
+      "answer": "Après utilisation, faire passer avec de l'eau une balle spongieuse 4 à 5 fois dans le serpentin par l'entrée N° 1. En fin de saison, rajouter un produit nettoyant adapté comme le produit Wigol par exemple. L'extérieur sera nettoyé avec un produit spécial pour inox et rincé à l'eau claire.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.46)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.21 (0.42)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.52 (0.41)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 5.76,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "eha-08",
+      "category": "procedure",
+      "question": "Que faut-il vérifier sur la pompe N°7 à la mise en route d'un EHA ?",
+      "answerable": true,
+      "reference": "Le sens de rotation (flèche sur le capot) ; inverser les pôles s'il est mauvais.",
+      "answer": "Vérifier le sens de rotation de la pompe N°7 (voir flèche sur capot de la pompe) est important à la mise en route. Si la rotation est mauvaise, il faudra inverser les pôles.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.21 (0.35)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.35)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.3 (0.35)"
+      ],
+      "rank": 2,
+      "refused": false,
+      "latency_s": 6.2,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-01",
+      "category": "multilingue",
+      "question": "Quelle est la capacité maximale du pasteurisateur FJ 15 ?",
+      "answerable": true,
+      "reference": "14 litres.",
+      "answer": "La capacité maximale du pasteurisateur FJ 15 est de 14 litres.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.56)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.56)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.56)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 3.78,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-02",
+      "category": "multilingue",
+      "question": "Quelle est la puissance de chauffage du FJ 15 en version 230 V ?",
+      "answerable": true,
+      "reference": "2,8 kW.",
+      "answer": "La puissance de chauffage du FJ 15 en version 230 V est de 2,8 kW.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.54)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.53)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.52)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 3.63,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-03",
+      "category": "multilingue",
+      "question": "Combien pèse le FJ 15 ?",
+      "answerable": true,
+      "reference": "6 kg (poids net).",
+      "answer": "Le FJ 15 pèse 6 kg.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.45)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.44)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.43)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 3.55,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-04",
+      "category": "procedure",
+      "question": "Entre quelles valeurs peut-on régler la température de l'eau sur le FJ 15 ?",
+      "answerable": true,
+      "reference": "Entre 20 °C et 99 °C.",
+      "answer": "La température maximale de chauffage du FJ 15 est de 90°C.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.52)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.51)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.49)"
+      ],
+      "rank": 5,
+      "refused": false,
+      "latency_s": 3.51,
+      "facts": 0.0,
+      "ok": false
+    },
+    {
+      "id": "fj-05",
+      "category": "fait",
+      "question": "Pour obtenir un lait à 76 °C avec le FJ 15, quelle température et quelle durée faut-il régler ?",
+      "answerable": true,
+      "reference": "Régler 82 °C pendant 10 min (phase de chauffe d'environ 38 min).",
+      "answer": "Pour obtenir un lait à 76 °C avec le FJ 15, il faut régler la température à 82 °C et la durée de 10 minutes.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.51 (0.51)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.15 (0.46)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.52 (0.46)"
+      ],
+      "rank": 3,
+      "refused": false,
+      "latency_s": 5.39,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-06",
+      "category": "procedure",
+      "question": "Que faire si l'écran du FJ 15 affiche ER2 ou ER3 ?",
+      "answerable": true,
+      "reference": "Débrancher l'appareil et appeler un service agréé, ne pas réparer soi-même.",
+      "answer": "Si l'écran du FJ 15 affiche ER2 ou ER3, vous devez débranchez le système et contacter un service autorisé pour obtenir des conseils, ne pas réparer vous-même.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.15 (0.43)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.51 (0.41)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.20 (0.38)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 4.67,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-07",
+      "category": "procedure",
+      "question": "Comment réactiver le FJ 15 après un déclenchement de la protection contre la surchauffe ?",
+      "answerable": true,
+      "reference": "Laisser refroidir, retirer le récipient à lait, incliner l'appareil et appuyer sur la goupille de fer sous le fond, puis recommencer selon la notice.",
+      "answer": "Pour réactiver le FJ 15 après un déclenchement de la protection contre la surchauffe, vous devez suivre les étapes suivantes basées sur les instructions données :\n\n1. Attendre que le pasteurisateur soit refroidi.\n2. Retirer le récipient à lait.\n3. Tenir le pasteurisateur en biais.\n4. Sur le fond, vous pouvez voir la goupille de fer, appuyez dessus.\n5. Recommencez depuis le début en suivant les instructions de la notice d'utilisation.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.51 (0.52)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.15 (0.49)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.45)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 6.68,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "fj-08",
+      "category": "fait",
+      "question": "Quelle est la durée de garantie du FJ 15 ?",
+      "answerable": true,
+      "reference": "12 mois à compter de la date du premier achat.",
+      "answer": "La durée de garantie du FJ 15 est de 12 mois.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.54 (0.41)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.41)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.40)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 4.04,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "haccp-01",
+      "category": "liste",
+      "question": "Quels sont les sept principes du système HACCP ?",
+      "answerable": true,
+      "reference": "1 analyse des dangers et mesures de maîtrise ; 2 déterminer les CCP ; 3 limites critiques validées ; 4 surveillance des CCP ; 5 actions correctives ; 6 validation et vérification ; 7 documentation et enregistrements.",
+      "answer": "Les sept principes du système HACCP sont les suivants :\n\n1. Procéder à une analyse des dangers et identifier des mesures de maîtrise.\n2. Déterminer les points critiques pour la maîtrise (CCP).\n3. Établir des limites critiques validées.\n4. Établir un système de surveillance des CCP.\n5. Établir les actions correctives à prendre lorsque la surveillance révèle un écart par rapport à une limite critique à un CCP.\n6. Valider le plan HACCP, puis établir des procédures de vérification pour confirmer que le système HACCP fonctionne comme prévu.\n7. Constituer un dossier concernant toutes les procédures et tous les enregistrements appropriés à ces principes et à leur application.",
+      "sources": [
+        "cc6125fr.pdf p.37 (0.61)",
+        "cc6125fr.pdf p.36 (0.57)",
+        "cc6125fr.pdf p.8 (0.55)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 9.37,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "haccp-02",
+      "category": "definition",
+      "question": "Selon le Codex, qu'est-ce qu'un point critique pour la maîtrise (CCP) ?",
+      "answerable": true,
+      "reference": "Une étape où une ou plusieurs mesures de maîtrise, essentielles pour maîtriser un danger significatif, sont appliquées dans un système HACCP.",
+      "answer": "Selon le Codex, un point critique pour la maîtrise (CCP) est défini comme un point dans le processus alimentaire où la mesure de maîtrise est appliquée pour contrôler un danger significatif. Les limites critiques sont définies pour ces points de contrôle pour garantir que le danger est maîtrisé. Les mesures correctives sont également prises si ces limites ne sont pas respectées. Les enregistrements sont produits avant la mise en circulation des produits.",
+      "sources": [
+        "cc6125fr.pdf p.53 (0.52)",
+        "cc6125fr.pdf p.38 (0.50)",
+        "cc6125fr.pdf p.54 (0.49)"
+      ],
+      "rank": 6,
+      "refused": false,
+      "latency_s": 8.91,
+      "facts": 0.5,
+      "ok": false
+    },
+    {
+      "id": "haccp-03",
+      "category": "definition",
+      "question": "Quelle est la différence entre nettoyage et désinfection selon le Codex ?",
+      "answerable": true,
+      "reference": "Nettoyage : enlèvement des souillures, résidus, saleté, graisse. Désinfection : réduction du nombre de micro-organismes viables à un niveau qui ne compromet pas la sécurité des aliments.",
+      "answer": "Le Codex ne spécifie pas explicitement la différence entre nettoyage et désinfection. Cependant, il indique que le nettoyage peut être effectué par différentes méthodes, soit physiques (comme la chaleur, le récurage, l'écoulement turbulent et l'aspiration) soit chimiques (utilisant des solutions de détergents, d'acides ou d'alcalis). La désinfection, quant à elle, est généralement associée à l'utilisation de produits chimiques pour éliminer les micro-organismes.",
+      "sources": [
+        "cc6125fr.pdf p.20 (0.43)",
+        "cc6125fr.pdf p.20 (0.41)",
+        "cc6125fr.pdf p.21 (0.40)"
+      ],
+      "rank": 10,
+      "refused": false,
+      "latency_s": 10.97,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "haccp-04",
+      "category": "liste",
+      "question": "Dans quels cas le personnel doit-il se laver les mains selon le Codex ?",
+      "answerable": true,
+      "reference": "Avant de manipuler les aliments, en revenant de pause, immédiatement après les toilettes, après avoir manipulé du matériel contaminé (déchets, aliments crus).",
+      "answer": "Le personnel doit se laver les mains selon les cas suivants :\n- Avant de manipuler les aliments ;\n- En revenant de pause ;\n- Immédiatement après avoir utilisé les toilettes ; et\n- Après avoir manipulé du matériel contaminé, comme des déchets ou des aliments crus et non transformés, si cela risque d'entraîner la contamination d'autres aliments.",
+      "sources": [
+        "cc6125fr.pdf p.24 (0.44)",
+        "cc6125fr.pdf p.24 (0.44)",
+        "cc6125fr.pdf p.4 (0.40)"
+      ],
+      "rank": 1,
+      "refused": false,
+      "latency_s": 8.18,
+      "facts": 1.0,
+      "ok": true
+    },
+    {
+      "id": "haccp-05",
+      "category": "fait",
+      "question": "Quelle est la première étape de l'application du système HACCP ?",
+      "answerable": true,
+      "reference": "Constituer l'équipe HACCP et identifier le champ d'application.",
+      "answer": "La première étape de l'application du système HACCP est d'identifier les points critiques pour la maîtrise (CCP).",
+      "sources": [
+        "cc6125fr.pdf p.37 (0.59)",
+        "cc6125fr.pdf p.8 (0.58)",
+        "cc6125fr.pdf p.36 (0.58)"
+      ],
+      "rank": 5,
+      "refused": false,
+      "latency_s": 5.76,
+      "facts": 0.0,
+      "ok": false
+    },
+    {
+      "id": "haccp-06",
+      "category": "definition",
+      "question": "Qu'est-ce qu'une limite critique ?",
+      "answerable": true,
+      "reference": "Un critère observable ou mesurable, relatif à une mesure de maîtrise à un CCP, qui distingue l'acceptabilité de la non-acceptabilité de l'aliment.",
+      "answer": "Une limite critique est un seuil de paramètre de contrôle (par exemple, température, durée, pH, teneur en humidité) qui, lorsqu'il est dépassé, indique une forte probabilité que des aliments potentiellement préjudiciables à la santé aient été produits. Les limites critiques sont spécifiées et validées de manière scientifique pour permettre de maîtriser les dangers à un niveau acceptable si elles sont mises en œuvre correctement.",
+      "sources": [
+        "cc6125fr.pdf p.44 (0.47)",
+        "cc6125fr.pdf p.50 (0.42)",
+        "cc6125fr.pdf p.45 (0.42)"
+      ],
+      "rank": null,
+      "refused": false,
+      "latency_s": 8.25,
+      "facts": 0.0,
+      "ok": false
+    },
+    {
+      "id": "refus-01",
+      "category": "hors-corpus",
+      "question": "Quel est le débit maximal de la pompe du FJ 15 ?",
+      "answerable": false,
+      "reference": "Information absente : le FJ 15 n'a pas de pompe (seule la pompe N°7 des EHA est mentionnée, sans débit).",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.4 (0.48)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.22 (0.47)",
+        "manualmilkyfj15dpasteurisatormultilanguage2019.pdf p.40 (0.45)"
+      ],
+      "rank": null,
+      "refused": true,
+      "latency_s": 4.03,
+      "ok": true
+    },
+    {
+      "id": "refus-02",
+      "category": "hors-corpus",
+      "question": "Quel est le prix d'un pasteurisateur EHA 27 ?",
+      "answerable": false,
+      "reference": "Information absente de la documentation.",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.46)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.38)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.37)"
+      ],
+      "rank": null,
+      "refused": true,
+      "latency_s": 4.29,
+      "ok": true
+    },
+    {
+      "id": "refus-03",
+      "category": "hors-corpus",
+      "question": "Quelle est la consommation électrique en veille de l'EHA 18 ?",
+      "answerable": false,
+      "reference": "Information absente de la documentation.",
+      "answer": "Je ne trouve pas cette information dans la documentation.",
+      "sources": [
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.2 (0.40)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.4 (0.34)",
+        "pasteurisateur-200-300-manuel- notice - 2011.pdf p.3 (0.31)"
+      ],
+      "rank": null,
+      "refused": true,
+      "latency_s": 4.07,
+      "ok": true
+    }
+  ]
+}

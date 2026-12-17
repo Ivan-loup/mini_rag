@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Données générées (reconstruites depuis docs/)
+chroma_db/
+
+# OS
+.DS_Store
+.env
