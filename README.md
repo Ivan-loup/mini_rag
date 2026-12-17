@@ -55,8 +55,10 @@ scripts/           téléchargement du corpus
 | Agro : référentiels | Codex : principes généraux d'hygiène (HACCP), code d'hygiène pour la viande |
 | Pharma | Guide BPF ANSM 2024 (FR, 473 p.), EU GMP Annexe 1 (EN), FDA Process Validation (EN), ICH Q7 (EN) |
 
-Les PDF ne sont pas versionnés (sauf deux notices sans URL publique) : `scripts/download_docs.py`
-les télécharge. Les notices de fabricants restent la propriété de leurs auteurs.
+Les PDF ne sont pas versionnés : `scripts/download_docs.py` télécharge ceux qui ont une URL
+publique. Les notices FJ 15 et EHA n'en ont pas et sont à placer à la main dans `docs/` ;
+sans elles, les questions correspondantes échouent. Chaque document garde sa propre licence
+(voir `sources.csv`), et les notices de fabricants restent la propriété de leurs auteurs.
 
 Le corpus est volontairement **difficile** : deux notices GEA quasi identiques, des valeurs
 proches entre machines voisines, l'Annexe 1 présente en anglais *et* dans le guide français,
@@ -188,3 +190,7 @@ pytest
 - Serveur MCP pour interroger la documentation depuis un agent (Claude Desktop, etc.).
 - Docker Compose (app + Ollama), intégration continue GitHub Actions.
 - Anonymisation des données personnelles et gestion des droits d'accès par document.
+
+## Licence
+
+Code sous licence [MIT](LICENSE). Les documents du corpus ne sont pas couverts par cette licence.

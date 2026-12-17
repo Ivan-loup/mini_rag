@@ -15,5 +15,3 @@ chroma_db/
 
 # Corpus : téléchargé par scripts/download_docs.py (voir docs/sources.csv)
 docs/*.pdf
-!docs/manualmilkyfj15dpasteurisatormultilanguage2019.pdf
-!docs/pasteurisateur-200-300-manuel- notice - 2011.pdf
