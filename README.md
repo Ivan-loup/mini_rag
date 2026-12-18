@@ -119,7 +119,7 @@ uvicorn api:app --reload      # API REST, doc interactive sur http://127.0.0.1:8
 Toute la configuration se change par variables d'environnement, sans toucher au code :
 `MINI_RAG_LLM_MODEL`, `MINI_RAG_EMBED_MODEL`, `MINI_RAG_TOP_K`, `MINI_RAG_CHUNK_SIZE`,
 `MINI_RAG_RETRIEVAL` (`hybrid` ou `vector`), `MINI_RAG_RERANKER` (vide pour désactiver),
-`MINI_RAG_OLLAMA_URL`…
+`MINI_RAG_CONTEXT_WINDOW` (contexte du LLM, 8192 par défaut), `MINI_RAG_OLLAMA_URL`…
 Au premier lancement, le reranker (environ 2 Go) est téléchargé depuis Hugging Face. (voir [mini_rag/config.py](mini_rag/config.py)).
 
 ### Serveur MCP

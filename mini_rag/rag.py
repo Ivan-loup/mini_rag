@@ -102,6 +102,7 @@ class RAG:
             base_url=c.ollama_url,
             request_timeout=c.request_timeout,
             temperature=c.temperature,
+            context_window=c.context_window,
         )
         Settings.embed_model = OllamaEmbedding(model_name=c.embed_model, base_url=c.ollama_url)
         Settings.node_parser = SentenceSplitter(chunk_size=c.chunk_size, chunk_overlap=c.chunk_overlap)

@@ -28,6 +28,9 @@ class Config:
     ollama_url: str = field(default_factory=lambda: _env("OLLAMA_URL", "http://localhost:11434"))
     temperature: float = field(default_factory=lambda: float(_env("TEMPERATURE", "0.1")))
     request_timeout: float = field(default_factory=lambda: float(_env("REQUEST_TIMEOUT", "600")))
+    # Contexte du LLM en tokens : une requête en utilise ~2 000 (consigne + top_k extraits).
+    # Sans ce plafond, Ollama réserve le maximum du modèle (32 768 pour qwen2.5) en mémoire GPU.
+    context_window: int = field(default_factory=lambda: int(_env("CONTEXT_WINDOW", "8192")))
 
     chunk_size: int = field(default_factory=lambda: int(_env("CHUNK_SIZE", "512")))
     chunk_overlap: int = field(default_factory=lambda: int(_env("CHUNK_OVERLAP", "64")))
