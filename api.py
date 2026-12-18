@@ -3,15 +3,20 @@ API REST (FastAPI) du mini-RAG.
 
 Lancement :  uvicorn api:app --reload
 Doc auto  :  http://127.0.0.1:8000/docs
+Interface :  http://127.0.0.1:8000/ui  (après « npm run build » dans web/)
 """
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from mini_rag import RAG
+from mini_rag.evaluation import is_refusal
 
 rag: RAG | None = None
 
@@ -45,6 +50,7 @@ class SourceOut(BaseModel):
 
 class AnswerOut(BaseModel):
     answer: str
+    refused: bool = Field(description="vrai si l'information n'est pas dans la documentation")
     sources: list[SourceOut]
 
 
@@ -62,6 +68,7 @@ def ask(q: Question):
     result = rag.ask(q.question, top_k=q.top_k, domain=q.domain)
     return AnswerOut(
         answer=result.answer,
+        refused=is_refusal(result.answer),
         sources=[
             SourceOut(
                 file_name=s.file_name, title=s.title, domain=s.domain, page=s.page, score=s.score, extrait=s.text[:300]
@@ -69,3 +76,13 @@ def ask(q: Question):
             for s in result.sources
         ],
     )
+
+
+# --- Interface web TypeScript (web/), servie si elle a été construite --------
+WEB_DIST = Path(__file__).parent / "web" / "dist"
+if WEB_DIST.is_dir():
+    app.mount("/ui", StaticFiles(directory=WEB_DIST, html=True), name="ui")
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/ui/")

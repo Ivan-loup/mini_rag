@@ -40,13 +40,14 @@ question ──► 10 candidats vectoriels (Chroma) + 10 candidats BM25 (mots-cl
 | Fusion | Reciprocal Rank Fusion | combine deux classements sans calibrer leurs scores |
 | Reranker | `BAAI/bge-reranker-v2-m3` (cross-encoder, multilingue) | relit chaque couple question/extrait : +20 points de hit@1 |
 | Orchestration | LlamaIndex | chargement PDF, découpage, recherche |
-| Interfaces | Streamlit (UI) · FastAPI (API REST) · serveur MCP | même cœur `mini_rag/` pour les trois |
+| Interfaces | Streamlit (UI) · interface web TypeScript · FastAPI (API REST) · serveur MCP | même cœur `mini_rag/` pour toutes |
 
 ```
 mini_rag/          cœur partagé : config, prompts, indexation + requêtes, métriques d'évaluation
 app.py             interface Streamlit
 api.py             API REST FastAPI (/health, /ask)
 mcp_server.py      serveur MCP : la documentation comme outil pour un assistant IA
+web/               interface web en TypeScript (Vite, vitest), branchée sur l'API
 eval/              jeu de questions de référence + banc d'évaluation + résultats
 tests/             tests unitaires et de cohérence du corpus (sans LLM)
 docs/sources.csv   liste du corpus : URL, domaine, type, langue, licence
@@ -143,6 +144,27 @@ claude mcp add mini-rag -- "$PWD/.venv/bin/python" "$PWD/mcp_server.py"
 Sous Windows : `claude mcp add mini-rag -- "$PWD\.venv\Scripts\python.exe" "$PWD\mcp_server.py"`.
 Les variables `MINI_RAG_*` s'appliquent aussi, par exemple `-e MINI_RAG_RERANKER=` pour
 désactiver le reranker sur une machine avec peu de mémoire.
+
+### Interface web (TypeScript)
+
+[web/](web/) est une interface web en TypeScript strict, sans framework, qui consomme l'API REST :
+question, filtre agro / pharma, nombre d'extraits, réponse avec ses sources dépliables (document,
+page, extrait), refus signalé, temps de réponse et historique de la session.
+
+- [src/api.ts](web/src/api.ts) : client typé de l'API (mêmes types et mêmes règles de validation que les schémas Pydantic), messages d'erreur clairs (API injoignable, index vide, requête refusée).
+- [src/render.ts](web/src/render.ts) : construction de l'affichage ; tout le texte passe par `textContent`, un extrait de PDF ne peut donc pas injecter de HTML.
+- 14 tests vitest (client et affichage), typage strict (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`).
+
+```bash
+cd web
+npm install
+npm run build              # puis : uvicorn api:app  ->  http://127.0.0.1:8000/ui
+npm run dev                # ou en développement : http://localhost:5173/ui/ (relaie l'API sur :8000)
+npm test && npm run typecheck
+```
+
+FastAPI sert le build sous `/ui` (et `/` y redirige) : interface et API ont la même origine,
+sans configuration CORS.
 
 ## Évaluation de la qualité
 
@@ -248,12 +270,12 @@ Pour ajouter une métrique sans relancer le LLM : `python eval/run_eval.py --res
 
 ```bash
 pip install -r requirements-dev.txt
-pytest                 # métriques, recherche BM25/RRF, cohérence corpus <-> questions
+pytest                 # métriques, recherche BM25/RRF, serveur MCP, cohérence corpus <-> questions
 ruff check . && ruff format --check .
 ```
 
-À chaque push, [GitHub Actions](.github/workflows/ci.yml) lance le lint puis les tests sur
-**Ubuntu et Windows** (Python 3.11). La CI n'a besoin ni d'Ollama, ni des PDF, ni du reranker
+À chaque push, [GitHub Actions](.github/workflows/ci.yml) lance le lint, les tests Python et ceux
+de l'interface TypeScript (typage, vitest, build) sur **Ubuntu et Windows** (Python 3.11, Node 22). La CI n'a besoin ni d'Ollama, ni des PDF, ni du reranker
 (PyTorch) : les tests ne touchent pas aux modèles, et l'installation prend environ une minute.
 Les dépendances sont figées dans `requirements.txt` pour que la CI et les machines locales
 utilisent les mêmes versions.

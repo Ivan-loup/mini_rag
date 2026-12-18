@@ -18,3 +18,7 @@ docs/*.pdf
 
 # Config locale de Claude Code
 .claude/
+
+# Interface web TypeScript
+web/node_modules/
+web/dist/

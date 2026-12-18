@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assistant documentaire agro & pharma</title>
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <h1>Assistant documentaire — agroalimentaire & pharma</h1>
+        <p id="health" class="health">Connexion à l'API…</p>
+      </header>
+
+      <form id="ask-form" class="ask" autocomplete="off">
+        <label for="question" class="sr-only">Votre question</label>
+        <textarea
+          id="question"
+          rows="2"
+          minlength="3"
+          required
+          placeholder="Posez une question sur les notices et les guides BPF / HACCP…"
+        ></textarea>
+        <div class="controls">
+          <label>
+            Domaine
+            <select id="domain">
+              <option value="">Tous</option>
+              <option value="agro">Agroalimentaire</option>
+              <option value="pharma">Pharma</option>
+            </select>
+          </label>
+          <label>
+            Extraits
+            <select id="top-k">
+              <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+              <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+            </select>
+          </label>
+          <button id="submit" type="submit">Demander</button>
+        </div>
+        <div class="examples">
+          <span>Exemples :</span>
+          <button type="button" data-example="Quelle est la capacité maximale du FJ 15 ?">Capacité du FJ 15</button>
+          <button type="button" data-example="Combien de temps faut-il conserver les dossiers de lot selon les BPF ?">Dossiers de lot (BPF)</button>
+          <button type="button" data-example="Quel est le prix d'un pasteurisateur EHA 27 ?">Une question hors documentation</button>
+        </div>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <section id="history" class="history" aria-label="Réponses"></section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
