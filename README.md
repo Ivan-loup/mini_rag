@@ -25,7 +25,7 @@ docs/*.pdf ──► SimpleDirectoryReader (1 document / page)
            ──► SentenceSplitter (512 tokens, chevauchement 64)
            ──► embeddings bge-m3 (Ollama, multilingue) ──► Chroma (persistant)
 
-question ──► 20 candidats vectoriels (Chroma) + 20 candidats BM25 (mots-clés)   [filtre agro / pharma]
+question ──► 10 candidats vectoriels (Chroma) + 10 candidats BM25 (mots-clés)   [filtre agro / pharma]
          ──► fusion RRF ──► reranker bge-reranker-v2-m3 (cross-encoder) ──► top 3 extraits
          ──► prompt « réponds uniquement d'après les extraits »
          ──► LLM local (qwen2.5:3b via Ollama) ──► réponse + sources (fichier, page, score)
@@ -40,12 +40,13 @@ question ──► 20 candidats vectoriels (Chroma) + 20 candidats BM25 (mots-cl
 | Fusion | Reciprocal Rank Fusion | combine deux classements sans calibrer leurs scores |
 | Reranker | `BAAI/bge-reranker-v2-m3` (cross-encoder, multilingue) | relit chaque couple question/extrait : +20 points de hit@1 |
 | Orchestration | LlamaIndex | chargement PDF, découpage, recherche |
-| Interfaces | Streamlit (UI) · FastAPI (API REST) | même cœur `mini_rag/` pour les deux |
+| Interfaces | Streamlit (UI) · FastAPI (API REST) · serveur MCP | même cœur `mini_rag/` pour les trois |
 
 ```
 mini_rag/          cœur partagé : config, prompts, indexation + requêtes, métriques d'évaluation
 app.py             interface Streamlit
 api.py             API REST FastAPI (/health, /ask)
+mcp_server.py      serveur MCP : la documentation comme outil pour un assistant IA
 eval/              jeu de questions de référence + banc d'évaluation + résultats
 tests/             tests unitaires et de cohérence du corpus (sans LLM)
 docs/sources.csv   liste du corpus : URL, domaine, type, langue, licence
@@ -119,6 +120,29 @@ Toute la configuration se change par variables d'environnement, sans toucher au 
 `MINI_RAG_RETRIEVAL` (`hybrid` ou `vector`), `MINI_RAG_RERANKER` (vide pour désactiver),
 `MINI_RAG_OLLAMA_URL`…
 Au premier lancement, le reranker (environ 2 Go) est téléchargé depuis Hugging Face. (voir [mini_rag/config.py](mini_rag/config.py)).
+
+### Serveur MCP
+
+[mcp_server.py](mcp_server.py) expose la documentation à un assistant IA compatible
+[MCP](https://modelcontextprotocol.io) (Claude Code, Claude Desktop…). Tout reste local :
+l'assistant lance le serveur sur la machine et lui parle par stdin/stdout.
+
+| Outil | Rôle |
+|---|---|
+| `search_docs` | extraits les plus pertinents (hybride + reranker) avec document et page, sans LLM |
+| `ask` | réponse rédigée par le LLM local, avec ses sources et un indicateur de refus |
+| `list_documents` | liste des documents indexés (titre, domaine, type, langue) |
+
+Les trois outils sont en lecture seule et leurs entrées sont validées (longueur, `top_k` de 1 à 10,
+domaine `agro` ou `pharma`). Pour l'ajouter à Claude Code :
+
+```bash
+claude mcp add mini-rag -- "$PWD/.venv/bin/python" "$PWD/mcp_server.py"
+```
+
+Sous Windows : `claude mcp add mini-rag -- "$PWD\.venv\Scripts\python.exe" "$PWD\mcp_server.py"`.
+Les variables `MINI_RAG_*` s'appliquent aussi, par exemple `-e MINI_RAG_RERANKER=` pour
+désactiver le reranker sur une machine avec peu de mémoire.
 
 ## Évaluation de la qualité
 
@@ -237,10 +261,9 @@ utilisent les mêmes versions.
 ## Pistes suivantes
 
 Déjà fait : recherche hybride (BM25 + vecteurs, fusion RRF) et reranker multilingue, validés
-avec le banc d'évaluation (voir [eval/results/retrieval_history.csv](eval/results/retrieval_history.csv)).
+avec le banc d'évaluation, et serveur MCP (voir [eval/results/retrieval_history.csv](eval/results/retrieval_history.csv)).
 
 - LLM plus gros (`qwen2.5:14b`) sur machine avec GPU : le goulot est désormais la génération.
-- Serveur MCP pour interroger la documentation depuis un agent (Claude Desktop, etc.).
 - Docker Compose (app + Ollama).
 - Anonymisation des données personnelles et gestion des droits d'accès par document.
 

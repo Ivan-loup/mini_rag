@@ -9,6 +9,8 @@ pypdf==6.21.4
 streamlit==1.67.0
 fastapi==0.168.2
 uvicorn==0.54.0
+# Serveur MCP
+mcp==2.3.0
 # Recherche hybride
 bm25s==0.3.17
 PyStemmer==3.2.1
